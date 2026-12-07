@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>インフルエンサー分析デモ</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <header class="top">
+    <h1>インフルエンサー分析デモ</h1>
+    <p class="sub">起用の判断をデータで考えるためのポートフォリオ作品です（商用サービスではありません）。</p>
+    <ul class="legend" aria-label="データの種類">
+      <li><span class="badge real">実データ</span>出典のある公開情報</li>
+      <li><span class="badge est">独自推定</span>本アプリ独自のモデルによる推定値（デモ用）</li>
+      <li><span class="badge syn">合成・仮定</span>デモ用に作った値。実測ではありません</li>
+    </ul>
+    <nav class="tabs" aria-label="画面の切り替え">
+      <a href="#search" data-tab="search">検索・比較</a>
+      <a href="#age" data-tab="age">視聴者層マップ</a>
+      <a href="#bot" data-tab="bot">bot・サクラ診断</a>
+      <a href="#trend" data-tab="trend">日次トレンド</a>
+    </nav>
+  </header>
+
+  <main>
+    <p id="load-error" class="notice error" hidden></p>
+    <section id="tab-search" class="tab" hidden></section>
+    <section id="tab-age" class="tab" hidden></section>
+    <section id="tab-bot" class="tab" hidden></section>
+    <section id="tab-trend" class="tab" hidden></section>
+  </main>
+
+  <dialog id="detail" aria-labelledby="detail-title"></dialog>
+  <div id="tooltip" role="tooltip" hidden></div>
+
+  <script>
+    // ファイルを直接開くとブラウザが読み込みを止めるので、開き方を案内する
+    if (location.protocol === "file:") {
+      const el = document.getElementById("load-error");
+      el.hidden = false;
+      el.textContent = "ファイルを直接開くと動きません。このフォルダで「python -m http.server 8765」を実行し、http://localhost:8765 を開いてください（README.md 参照）。";
+    }
+  </script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

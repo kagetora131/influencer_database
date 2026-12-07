@@ -1,0 +1,551 @@
+// 画面の組み立てと操作。計算は scoring.js に置く。
+import {
+  diagnoseFollowers, diagnoseComments, fitScore,
+  COMMENT_SIGNALS, COMMENT_FLAG_SCORE, FIT_WEIGHTS,
+} from "./scoring.js";
+
+const $ = (sel, root = document) => root.querySelector(sel);
+const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = (n) => (n >= 10_000 ? `${(n / 10_000).toLocaleString("ja-JP", { maximumFractionDigits: 1 })}万` : n.toLocaleString("ja-JP"));
+
+const BADGE = {
+  real: '<span class="badge real">実データ</span>',
+  est: '<span class="badge est">独自推定</span>',
+  syn: '<span class="badge syn">合成</span>',
+  assumed: '<span class="badge syn">仮定</span>',
+};
+const LEVEL = {
+  low: { icon: "✓", label: "低" },
+  mid: { icon: "▲", label: "中" },
+  high: { icon: "！", label: "高（要注意）" },
+};
+const ageLabel = (a) => (a.endsWith("+") ? `${a.slice(0, -1)}歳以上` : `${a}歳`);
+const LANG = { ja: "日本語", en: "英語", ko: "韓国語", zh: "中国語" };
+const FIT_LABEL = { genre: "ジャンル", audience: "視聴者層", region: "地域", engagement: "反応率", quality: "実在性" };
+const MAX_COMPARE = 4;
+
+const PRESETS = {
+  game: {
+    title: "ゲームのテストキー配布",
+    question: "開発中のインディーゲームのキーを、誰に送る？",
+    state: { majors: ["ゲーム"], categories: ["インディー", "ゲームレビュー", "ゲーム実況"], ages: ["18-24", "25-34"], excludeHigh: true },
+  },
+  facility: {
+    title: "新施設のPR招待",
+    question: "東海地方の新しい施設に、誰を呼ぶ？",
+    state: {
+      majors: ["おでかけ・旅行・グルメ", "音楽・お笑い・エンタメ"], categories: ["おでかけ", "施設レポート", "旅行", "イベント出演"],
+      ages: ["25-34", "35-44"], region: "東海", excludeHigh: true,
+    },
+  },
+};
+// 層のボタンは視聴者の条件だけを入れ替え、分野の選択は残す
+const SEGMENTS = {
+  teen: { title: "10代", set: { ages: ["13-17"] } },
+  youngWomen: { title: "20代〜30代前半の女性", set: { ages: ["18-24", "25-34"], gender: "female" } },
+  workingMen: { title: "働く男性", set: { gender: "male", life: ["worker"] } },
+  parents: { title: "子育て世帯", set: { life: ["parent"] } },
+  senior: { title: "シニア寄り", set: { ages: ["45-54", "55+"], life: ["senior"] } },
+  inbound: { title: "海外の人（訪日客）", set: { language: "foreign" } },
+};
+const emptyAudience = () => ({ ages: [], gender: "", life: [] });
+const LANG_TABS = { "": "すべて", ja: "日本語圏", foreign: "海外すべて", en: "英語圏", ko: "韓国語圏", zh: "中国語圏" };
+const emptyFilters = () => ({ keyword: "", platform: "", language: "", majors: [], categories: [], region: "", excludeHigh: false, ...emptyAudience() });
+// 視聴者層マップの切り替え。steps は色の段の境目(%)
+const MAP_VIEWS = {
+  age: { title: "年齢", field: "ageEstimate", steps: [5, 10, 17, 24, 31, 38], sort: "18-24" },
+  gender: { title: "性別", field: "genderEstimate", steps: [20, 30, 45, 55, 70, 80], sort: "female" },
+  life: { title: "暮らし方", field: "lifeEstimate", steps: [5, 12, 22, 35, 48, 60], sort: "parent" },
+};
+
+const state = {
+  filters: emptyFilters(),
+  preset: "",
+  segment: "",
+  list: [],
+  mapView: "age",
+  mapSort: "18-24",
+  dataset: "suspicious",
+  onlyFlagged: false,
+  trend: { date: "", platform: "", language: "" },
+};
+let data;
+
+const scoreBadge = (d) =>
+  `<span class="level ${d.level}"><span aria-hidden="true">${LEVEL[d.level].icon}</span> ${LEVEL[d.level].label}</span>`;
+const meter = (score, level) =>
+  `<span class="meter" aria-hidden="true"><span class="fill ${level}" style="width:${Math.max(score, 2)}%"></span></span>`;
+const options = (values, selected, all, label = (v) => v) =>
+  `<option value="">${all}</option>` +
+  values.map((v) => `<option value="${esc(v)}"${v === selected ? " selected" : ""}>${esc(label(v))}</option>`).join("");
+const unique = (arr) => [...new Set(arr)];
+const personById = (id) => data.influencers.find((p) => p.id === id);
+const kindTag = (p) => (p.kind === "real" ? '<span class="tag">実在の公人</span>' : '<span class="tag">架空</span>');
+// 実在の人でも、出典のある人数が 1 つも無ければ「実データ」と付けない
+const sourceBadge = (p) => (p.kind !== "real" ? BADGE.syn : p.platforms.some((pl) => pl.followers) ? BADGE.real : "");
+const followerLines = (p) =>
+  p.platforms
+    .map((pl) => `<div>${esc(pl.name)} <strong>${esc(pl.display ?? `${fmt(pl.followers)}人`)}</strong></div>`)
+    .join("") + sourceBadge(p);
+
+// ---- 検索・比較 ---------------------------------------------------------
+
+// 大分類はどれかに当てはまればよい。小分類を選んだ大分類は、その小分類まで一致が必要
+function matchesGenre(p, f) {
+  if (!f.majors.length) return true;
+  return f.majors.some((m) => {
+    const subs = f.categories.filter((c) => data.meta.genres[m].includes(c));
+    return subs.length ? subs.some((c) => p.categories.includes(c)) : p.majors.includes(m);
+  });
+}
+
+function matches(p, f) {
+  const words = f.keyword.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const haystack = [p.name, p.description, ...p.categories, ...p.regions].join(" ").toLowerCase();
+  return (
+    words.every((w) => haystack.includes(w)) &&
+    (!f.platform || p.platforms.some((pl) => pl.name === f.platform)) &&
+    (!f.language || (f.language === "foreign" ? p.language !== "ja" : p.language === f.language)) &&
+    matchesGenre(p, f) &&
+    (!f.excludeHigh || diagnoseFollowers(p.signals).level !== "high")
+  );
+}
+
+function renderSearch() {
+  const all = data.influencers;
+  const f = state.filters;
+  const single = (attr, value, label, pressed) =>
+    `<button type="button" class="chip" ${attr}="${value}" aria-pressed="${pressed}">${esc(label)}</button>`;
+  const chip = (group, value, label = value) =>
+    `<button type="button" class="chip" data-chip="${group}" data-value="${esc(value)}" aria-pressed="${f[group].includes(value)}">${esc(label)}</button>`;
+
+  $("#tab-search").innerHTML = `
+    <div class="presets">
+      ${Object.entries(PRESETS).map(([key, p]) => `
+        <button type="button" class="preset" data-preset="${key}" aria-pressed="${state.preset === key}">
+          <strong>${p.title}</strong><span>${p.question}</span>
+        </button>`).join("")}
+    </div>
+    <div class="card filters">
+      <fieldset class="first"><legend>発信する言語圏</legend>${Object.entries(LANG_TABS).map(([v, label]) => single("data-lang", v, label, f.language === v)).join("")}</fieldset>
+      <fieldset><legend>分野（大分類）</legend>${Object.keys(data.meta.genres).map((m) => chip("majors", m)).join("")}</fieldset>
+      ${f.majors.map((m) => `<fieldset class="sub-genres"><legend>${esc(m)}の細かい分野（選ばなければ全部）</legend>${data.meta.genres[m].map((c) => chip("categories", c)).join("")}</fieldset>`).join("")}
+      <fieldset><legend>ターゲット層（まとめて指定）</legend>${Object.entries(SEGMENTS).map(([key, s]) => single("data-segment", key, s.title, state.segment === key)).join("")}</fieldset>
+      <fieldset><legend>年齢（適合度に反映）</legend>${data.meta.ageBands.map((a) => chip("ages", a, ageLabel(a))).join("")}</fieldset>
+      <fieldset><legend>暮らし方（適合度に反映）</legend>${Object.entries(data.meta.lifeStages).map(([k, label]) => chip("life", k, label)).join("")}</fieldset>
+      <div class="row">
+        <label>キーワード<input type="search" id="f-keyword" value="${esc(f.keyword)}" placeholder="名前・分野・地域"></label>
+        <label>媒体<select id="f-platform">${options(unique(all.flatMap((p) => p.platforms.map((x) => x.name))), f.platform, "すべて")}</select></label>
+        <label>狙う性別<select id="f-gender">${options(Object.keys(data.meta.genders), f.gender, "指定なし", (v) => data.meta.genders[v])}</select></label>
+        <label>呼びたい地域<select id="f-region">${options(unique(all.flatMap((p) => p.regions).concat("東海")).filter((r) => r !== "全国"), f.region, "指定なし")}</select></label>
+      </div>
+      <div class="row between">
+        <label class="check"><input type="checkbox" id="f-exclude"${f.excludeHigh ? " checked" : ""}> bot・サクラの疑いが「高」の人を除く</label>
+        <button type="button" class="ghost" data-action="reset">条件をクリア</button>
+      </div>
+    </div>
+    <div id="results"></div>
+    <div id="compare"></div>`;
+  renderResults();
+  renderCompare();
+}
+
+const hasCriteria = (f) => Boolean(f.majors.length || f.ages.length || f.gender || f.life.length || f.region);
+
+function renderResults() {
+  const rows = data.influencers
+    .filter((p) => matches(p, state.filters))
+    .map((p) => ({ p, fit: fitScore(p, state.filters) }))
+    .sort((a, b) => b.fit.score - a.fit.score);
+
+  $("#results").innerHTML = `
+    <h2>候補 <span class="count">${rows.length}件</span></h2>
+    ${hasCriteria(state.filters) ? "" :
+      '<p class="notice">分野・視聴者層・地域が未指定なので、適合度は反応率と実在性だけの点です。上の用途の例か、条件を選んでください。</p>'}
+    <p class="hint">適合度の高い順。適合度と疑いスコアは${BADGE.est}です。${data.influencers.some((p) => p.kind === "real") ? `実在の公人の反応率などは全員同じ${BADGE.assumed}なので、順位は実際の評価ではありません。` : ""}</p>
+    ${rows.length === 0 ? '<p class="notice">条件に当てはまる人がいません。分野や媒体の条件を減らしてください。</p>' : `
+    <div class="table-wrap"><table>
+      <thead><tr><th>名前</th><th>フォロワー</th><th class="num">適合度</th><th>bot・サクラの疑い</th><th>比較</th></tr></thead>
+      <tbody>${rows.map(({ p, fit }) => `
+        <tr>
+          <td>
+            <button type="button" class="link" data-detail="${p.id}">${esc(p.name)}</button> ${kindTag(p)}
+            <div class="muted">${p.categories.map(esc).join("・")}／${p.regions.map(esc).join("・")}</div>
+          </td>
+          <td>${followerLines(p)}</td>
+          <td class="num">
+            <strong class="big">${fit.score}</strong>
+            <div class="muted nowrap" tabindex="0" data-tip="${esc(Object.entries(fit.parts).map(([k, v]) => `${FIT_LABEL[k]} ${Math.round(v * 100)}（重み${FIT_WEIGHTS[k]}）`).join("\n"))}">内訳</div>
+          </td>
+          <td>${scoreBadge(fit.diagnosis)} <span class="muted">${fit.diagnosis.score}/100</span>${meter(fit.diagnosis.score, fit.diagnosis.level)}</td>
+          <td><button type="button" class="ghost" data-list="${p.id}" aria-pressed="${state.list.includes(p.id)}"
+            ${!state.list.includes(p.id) && state.list.length >= MAX_COMPARE ? "disabled" : ""}>${state.list.includes(p.id) ? "追加済み" : "追加"}</button></td>
+        </tr>`).join("")}
+      </tbody>
+    </table></div>`}`;
+}
+
+function renderCompare() {
+  const people = state.list.map(personById);
+  if (!people.length) {
+    $("#compare").innerHTML = `<h2>比較リスト</h2><p class="hint">表の「追加」で、最大${MAX_COMPARE}人まで並べて比べられます。</p>`;
+    return;
+  }
+  const fits = people.map((p) => fitScore(p, state.filters));
+  const mark = (p) => (p.kind === "real" ? BADGE.assumed : BADGE.syn);
+  const row = (label, cells) => `<tr><th scope="row">${label}</th>${cells.map((c) => `<td>${c}</td>`).join("")}</tr>`;
+  const top = (estimate) => Object.entries(estimate).sort((a, b) => b[1] - a[1])[0];
+
+  $("#compare").innerHTML = `
+    <h2>比較リスト <span class="count">${people.length}人</span></h2>
+    <div class="table-wrap"><table class="compare">
+      <thead><tr><th></th>${people.map((p) => `<th><button type="button" class="link" data-detail="${p.id}">${esc(p.name)}</button>
+        <button type="button" class="ghost small" data-list="${p.id}">外す</button></th>`).join("")}</tr></thead>
+      <tbody>
+        ${row("フォロワー", people.map(followerLines))}
+        ${row(`適合度 ${BADGE.est}`, fits.map((f) => `<strong class="big">${f.score}</strong>`))}
+        ${row(`bot・サクラの疑い ${BADGE.est}`, fits.map((f) => `${scoreBadge(f.diagnosis)} <span class="muted">${f.diagnosis.score}/100</span>`))}
+        ${row("反応率", people.map((p) => `${p.signals.engagementRate}% ${mark(p)}`))}
+        ${row(`最も多い年齢層 ${BADGE.est}`, people.map((p) => `${ageLabel(top(p.ageEstimate)[0])}（${top(p.ageEstimate)[1]}%）`))}
+        ${row(`男女の割合 ${BADGE.est}`, people.map((p) => `女性${p.genderEstimate.female}%／男性${p.genderEstimate.male}%`))}
+        ${row(`最も多い暮らし方 ${BADGE.est}`, people.map((p) => { const [k, v] = top(p.lifeEstimate); return `${data.meta.lifeStages[k]}（${v}%）`; }))}
+        ${row("言語圏", people.map((p) => `${LANG[p.language]}圏`))}
+        ${row("分野", people.map((p) => p.categories.map(esc).join("・")))}
+        ${row("地域", people.map((p) => p.regions.map(esc).join("・")))}
+      </tbody>
+    </table></div>`;
+}
+
+// ---- 詳細 ---------------------------------------------------------------
+
+// rows: [見出し, 割合%][]
+const shareBars = (rows) => `<div class="bars">${rows.map(([label, v]) => `
+  <div class="bar-row" tabindex="0" data-tip="${label}: ${v}%（独自推定）">
+    <span>${label}</span><span class="track"><span class="bar" style="width:${v}%"></span></span><span class="num">${v}%</span>
+  </div>`).join("")}</div>`;
+
+function historyChart(history) {
+  const W = 520, H = 160, L = 56, R = 12, T = 10, B = 22;
+  const max = Math.max(...history) * 1.05;
+  const x = (i) => L + (i * (W - L - R)) / (history.length - 1);
+  const y = (v) => T + (H - T - B) * (1 - v / max);
+  const label = (i) => (i === history.length - 1 ? "今月" : `${history.length - 1 - i}か月前`);
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="12か月のフォロワー数の推移（合成データ）">
+    ${[0, 0.5, 1].map((r) => `<line class="grid" x1="${L}" x2="${W - R}" y1="${y(max * r)}" y2="${y(max * r)}"/>
+      <text x="${L - 6}" y="${y(max * r) + 4}" text-anchor="end">${fmt(Math.round(max * r))}</text>`).join("")}
+    <polyline class="line" points="${history.map((v, i) => `${x(i)},${y(v)}`).join(" ")}"/>
+    ${history.map((v, i) => `<circle class="dot" cx="${x(i)}" cy="${y(v)}" r="4"/>
+      <circle class="hit" cx="${x(i)}" cy="${y(v)}" r="14" tabindex="0" data-tip="${label(i)}: ${fmt(v)}人"/>`).join("")}
+    <text x="${L}" y="${H - 4}">11か月前</text><text x="${W - R}" y="${H - 4}" text-anchor="end">今月</text>
+  </svg>`;
+}
+
+function openDetail(id) {
+  const p = personById(id);
+  const d = diagnoseFollowers(p.signals);
+  const isReal = p.kind === "real";
+  const dialog = $("#detail");
+  dialog.innerHTML = `
+    <div class="dialog-head">
+      <h2 id="detail-title">${esc(p.name)} ${kindTag(p)}</h2>
+      <button type="button" class="ghost" data-action="close">閉じる</button>
+    </div>
+    <p>${esc(p.description)}</p>
+
+    <h3>公開情報 ${sourceBadge(p)}</h3>
+    <ul>${p.platforms.map((pl) => `<li>${esc(pl.name)}: ${esc(pl.display ?? `${fmt(pl.followers)}人`)}</li>`).join("")}
+      ${p.postsPerWeek ? `<li>投稿: 週${p.postsPerWeek}回／平均再生数: ${fmt(p.avgViews)}回</li>` : ""}</ul>
+    ${isReal && !p.sources.length ? '<p class="muted">フォロワー数は、出典を確認できていないので載せていません。</p>' : ""}
+    ${isReal && p.sources.length ? `<p class="muted">出典:</p><ul class="muted">${p.sources.map((s) =>
+      `<li><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a>（${esc(s.asOf)}${s.note ? `、${esc(s.note)}` : ""}）</li>`).join("")}</ul>` : ""}
+
+    <h3>視聴者の年齢層 ${BADGE.est}</h3>
+    <p class="muted">本アプリ独自のモデルによる推定値（デモ用）です。公開 API では取得できません。</p>
+    ${shareBars(data.meta.ageBands.map((a) => [ageLabel(a), p.ageEstimate[a]]))}
+    <h3>男女の割合 ${BADGE.est}</h3>
+    ${shareBars(Object.entries(data.meta.genders).map(([k, label]) => [label, p.genderEstimate[k]]))}
+    <h3>暮らし方 ${BADGE.est}</h3>
+    ${shareBars(Object.entries(data.meta.lifeStages).map(([k, label]) => [label, p.lifeEstimate[k]]))}
+
+    <h3>フォロワー品質診断 ${BADGE.est}</h3>
+    <p>独自スコア: <strong class="big">${d.score}</strong>/100　疑いは${scoreBadge(d)}と推定されます。</p>
+    ${isReal ? `<p class="notice">この診断の入力値（反応率・伸び方など）は実測ではなく、実在の人に同じ値を置いた${BADGE.assumed}です。このアカウントの実際の評価ではありません。</p>`
+      : `<p class="muted">入力値はすべて${BADGE.syn}です。</p>`}
+    <div class="table-wrap"><table>
+      <thead><tr><th>見るところ</th><th>入力値</th><th class="num">加点</th></tr></thead>
+      <tbody>${d.factors.map((f) => `<tr><td>${f.label}</td><td>${esc(f.value)}</td><td class="num">${Math.round(f.points)} / ${f.weight}</td></tr>`).join("")}</tbody>
+    </table></div>
+    ${isReal ? "" : `<h3>フォロワー数の推移 ${BADGE.syn}</h3>${historyChart(p.signals.followerHistory)}`}`;
+  dialog.showModal();
+  dialog.scrollTop = 0;
+}
+
+// ---- 視聴者層マップ -----------------------------------------------------
+
+function renderAge() {
+  const view = MAP_VIEWS[state.mapView];
+  const columns = {
+    age: data.meta.ageBands.map((a) => [a, ageLabel(a)]),
+    gender: Object.entries(data.meta.genders),
+    life: Object.entries(data.meta.lifeStages),
+  }[state.mapView];
+  const step = (v) => view.steps.filter((t) => v >= t).length;
+  const people = [...data.influencers].sort((a, b) => b[view.field][state.mapSort] - a[view.field][state.mapSort]);
+
+  $("#tab-age").innerHTML = `
+    <h2>視聴者層マップ ${BADGE.est}</h2>
+    <p class="hint">本アプリ独自のモデルによる推定値（デモ用）です。数字は視聴者全体に占める割合（%）。見出しを押すと、その層の割合が高い順に並びます。</p>
+    <div>${Object.entries(MAP_VIEWS).map(([key, v]) => `<button type="button" class="chip" data-view="${key}" aria-pressed="${state.mapView === key}">${v.title}</button>`).join("")}</div>
+    <div class="heat-legend" aria-hidden="true">少ない ${[0, 1, 2, 3, 4, 5, 6].map((i) => `<span class="swatch heat-${i}"></span>`).join("")} 多い</div>
+    <div class="table-wrap"><table class="heat">
+      <thead><tr><th>名前</th>${columns.map(([key, label]) => `<th class="num" aria-sort="${state.mapSort === key ? "descending" : "none"}">
+        <button type="button" class="link" data-sort="${key}">${label}${state.mapSort === key ? " ▼" : ""}</button></th>`).join("")}</tr></thead>
+      <tbody>${people.map((p) => `<tr>
+        <th scope="row"><button type="button" class="link" data-detail="${p.id}">${esc(p.name)}</button> ${kindTag(p)}</th>
+        ${columns.map(([key, label]) => `<td class="cell heat-${step(p[view.field][key])}" data-tip="${esc(p.name)}\n${label}: ${p[view.field][key]}%（独自推定）">${p[view.field][key]}</td>`).join("")}
+      </tr>`).join("")}</tbody>
+    </table></div>`;
+}
+
+// ---- bot・サクラ診断 ----------------------------------------------------
+
+function renderBot() {
+  const followers = data.influencers
+    .map((p) => ({ p, d: diagnoseFollowers(p.signals) }))
+    .sort((a, b) => b.d.score - a.d.score);
+  const { reportedCase, datasets } = data.cases;
+  const set = datasets.find((s) => s.id === state.dataset);
+  const r = diagnoseComments(set.comments);
+  const shown = state.onlyFlagged ? r.results.filter((c) => c.flagged) : r.results;
+
+  $("#tab-bot").innerHTML = `
+    <h2>a) フォロワー品質診断 ${BADGE.est}</h2>
+    <p class="hint">反応の少なさ(35)・フォロワーの急増(30)・定型コメント(20)・コメントの少なさ(15)を足した独自スコアです。名前を押すと内訳が出ます。要注意の例はすべて架空アカウントです。</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>名前</th><th class="num">独自スコア</th><th>疑いの推定</th></tr></thead>
+      <tbody>${followers.map(({ p, d }) => `<tr>
+        <td><button type="button" class="link" data-detail="${p.id}">${esc(p.name)}</button> ${kindTag(p)} ${p.kind === "real" ? `入力は${BADGE.assumed}` : ""}</td>
+        <td class="num">${d.score}</td>
+        <td>${scoreBadge(d)}${meter(d.score, d.level)}</td>
+      </tr>`).join("")}</tbody>
+    </table></div>
+
+    <h2>b) 広告・コメント欄診断</h2>
+    <article class="card">
+      <h3>実際に報道された事例 ${BADGE.real}</h3>
+      <p><strong>${esc(reportedCase.title)}</strong></p>
+      <ul>${reportedCase.summary.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>
+      <p class="muted">出典: ${reportedCase.sources.map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a>`).join("／")}</p>
+    </article>
+
+    <h3>検知ロジックのデモ ${BADGE.syn}</h3>
+    <p class="notice">下のコメントは、すべてデモ用の合成データです。上の事例の実際のコメントではありません。</p>
+    <div class="row">
+      ${datasets.map((s) => `<button type="button" class="chip" data-dataset="${s.id}" aria-pressed="${s.id === set.id}">${esc(s.title)}</button>`).join("")}
+      <label class="check"><input type="checkbox" id="only-flagged"${state.onlyFlagged ? " checked" : ""}> 疑いのあるコメントだけ表示</label>
+    </div>
+    <p class="muted">${esc(set.video)}</p>
+    <div class="tiles">
+      <div class="tile"><span>疑いのあるコメント ${BADGE.est}</span><strong>${Math.round(r.ratio * 100)}%</strong><span>${r.flagged} / ${r.total}件</span></div>
+      <div class="tile"><span>このコメント欄の疑い</span><strong>${scoreBadge(r)}</strong><span>30%以上で高、10%以上で中</span></div>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>見るところ</th><th>条件</th><th class="num">点</th><th class="num">該当</th></tr></thead>
+      <tbody>${COMMENT_SIGNALS.map((s) => `<tr><td>${s.label}</td><td>${s.rule}</td><td class="num">${s.weight}</td><td class="num">${r.signalCounts[s.key]}件</td></tr>`).join("")}</tbody>
+    </table></div>
+    <p class="hint">1件の合計が${COMMENT_FLAG_SCORE}点以上で「疑い」にします。1つの特徴だけでは疑いにしません。</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>アカウント／投稿</th><th>コメント</th><th>当てはまった特徴</th><th class="num">点</th></tr></thead>
+      <tbody>${shown.map((c) => `<tr class="${c.flagged ? "flagged" : ""}">
+        <td>${esc(c.user)}<div class="muted">投稿 ${esc(c.postedAt.slice(5, 16).replace("T", " "))}／作成 ${esc(c.accountCreatedAt)}</div></td>
+        <td>${esc(c.text)}</td>
+        <td>${COMMENT_SIGNALS.filter((s) => c.hits[s.key]).map((s) => `<span class="tag">${s.label}</span>`).join(" ") || '<span class="muted">なし</span>'}</td>
+        <td class="num">${c.flagged ? '<span aria-label="疑い">！</span> ' : ""}${c.score}</td>
+      </tr>`).join("") || '<tr><td colspan="4">疑いのあるコメントはありません。</td></tr>'}</tbody>
+    </table></div>`;
+}
+
+// ---- 日次トレンド -------------------------------------------------------
+
+function renderTrend() {
+  const t = state.trend;
+  const day = data.trending.days.find((d) => d.date === t.date);
+  const items = day.items
+    .filter((i) => (!t.platform || i.platform === t.platform) && (!t.language || i.language === t.language))
+    .sort((a, b) => b.change - a.change);
+  const all = data.trending.days.flatMap((d) => d.items);
+  const max = Math.max(...all.map((i) => i.change));
+
+  $("#tab-trend").innerHTML = `
+    <h2>日次トレンド ${BADGE.syn}</h2>
+    <p class="hint">${esc(data.trending.note)}伸び率は直近7日の反応の増加（%）という設定です。</p>
+    <div class="row">
+      <label>日付<select id="t-date">${data.trending.days.map((d) => `<option${d.date === t.date ? " selected" : ""}>${esc(d.date)}</option>`).join("")}</select></label>
+      <label>媒体<select id="t-platform">${options(unique(all.map((i) => i.platform)), t.platform, "すべて")}</select></label>
+      <label>言語圏<select id="t-language">${options(unique(all.map((i) => i.language)), t.language, "すべて", (v) => LANG[v])}</select></label>
+    </div>
+    ${items.length === 0 ? '<p class="notice">この日の、その条件のトレンドはありません。</p>' : `
+    <ol class="trend">${items.map((i) => `<li class="card">
+      <div><strong>${esc(i.name)}</strong> <span class="tag">${esc(i.platform)}</span> <span class="tag">${LANG[i.language]}</span> <span class="tag">${esc(i.category)}</span>
+        <div class="muted">${esc(i.topic)}</div></div>
+      <div class="bar-row" tabindex="0" data-tip="${esc(i.name)}\n伸び率 +${i.change}%（合成）">
+        <span class="track"><span class="bar" style="width:${(i.change / max) * 100}%"></span></span><span class="num">+${i.change}%</span>
+      </div>
+    </li>`).join("")}</ol>`}`;
+}
+
+// ---- 操作 ---------------------------------------------------------------
+
+const RENDER = { search: renderSearch, age: renderAge, bot: renderBot, trend: renderTrend };
+
+function showTab() {
+  const tab = RENDER[location.hash.slice(1)] ? location.hash.slice(1) : "search";
+  for (const key of Object.keys(RENDER)) $(`#tab-${key}`).hidden = key !== tab;
+  document.querySelectorAll(".tabs a").forEach((a) => a.toggleAttribute("aria-current", a.dataset.tab === tab));
+  hideTip();
+  RENDER[tab]();
+}
+
+document.addEventListener("click", (e) => {
+  const el = e.target.closest("button");
+  if (!el) return;
+  const { preset, chip, value, detail, list, lang, segment, view, sort, dataset, action } = el.dataset;
+  if (preset) {
+    state.filters = { ...emptyFilters(), ...structuredClone(PRESETS[preset].state) };
+    state.preset = preset;
+    state.segment = "";
+    renderSearch();
+    $(`[data-preset="${preset}"]`).focus();
+  } else if (chip) {
+    const arr = state.filters[chip];
+    state.filters[chip] = arr.includes(value) ? arr.filter((v) => v !== value) : [...arr, value];
+    // 外した大分類の小分類は残さない
+    if (chip === "majors") {
+      state.filters.categories = state.filters.categories.filter((c) => state.filters.majors.some((m) => data.meta.genres[m].includes(c)));
+    }
+    if (chip === "ages" || chip === "life") state.segment = "";
+    state.preset = "";
+    renderSearch();
+    $(`[data-chip="${chip}"][data-value="${CSS.escape(value)}"]`).focus();
+  } else if (detail) {
+    hideTip();
+    openDetail(detail);
+  } else if (list) {
+    state.list = state.list.includes(list) ? state.list.filter((v) => v !== list) : [...state.list, list].slice(0, MAX_COMPARE);
+    renderResults();
+    renderCompare();
+  } else if (lang !== undefined) {
+    state.filters.language = lang;
+    state.preset = "";
+    state.segment = "";
+    renderSearch();
+    $(`[data-lang="${lang}"]`).focus();
+  } else if (segment) {
+    // もう一度押すと解除。言語圏は「訪日客」を出入りするときだけ変える
+    const off = state.segment === segment;
+    const keepLanguage = state.segment === "inbound" ? "" : state.filters.language;
+    Object.assign(state.filters, emptyAudience(), { language: keepLanguage }, off ? {} : structuredClone(SEGMENTS[segment].set));
+    state.segment = off ? "" : segment;
+    state.preset = "";
+    renderSearch();
+    $(`[data-segment="${segment}"]`).focus();
+  } else if (view) {
+    state.mapView = view;
+    state.mapSort = MAP_VIEWS[view].sort;
+    renderAge();
+  } else if (sort) {
+    state.mapSort = sort;
+    renderAge();
+  } else if (dataset) {
+    state.dataset = dataset;
+    renderBot();
+  } else if (action === "reset") {
+    state.filters = emptyFilters();
+    state.preset = "";
+    state.segment = "";
+    renderSearch();
+  } else if (action === "close") {
+    $("#detail").close();
+  }
+});
+
+// キーワードは入力のたびに結果だけを描き直す（入力欄のフォーカスを保つ）
+document.addEventListener("input", (e) => {
+  if (e.target.id !== "f-keyword") return;
+  state.filters.keyword = e.target.value;
+  renderResults();
+  renderCompare();
+});
+
+document.addEventListener("change", (e) => {
+  const { id, value, checked } = e.target;
+  const filterKey = { "f-platform": "platform", "f-gender": "gender", "f-region": "region", "f-exclude": "excludeHigh" }[id];
+  if (filterKey) {
+    state.filters[filterKey] = id === "f-exclude" ? checked : value;
+    if (id === "f-gender") state.segment = "";
+    state.preset = "";
+    renderSearch();
+    $(`#${id}`).focus();
+  } else if (id === "only-flagged") {
+    state.onlyFlagged = checked;
+    renderBot();
+  } else if (id.startsWith("t-")) {
+    state.trend[id.slice(2)] = value;
+    renderTrend();
+    $(`#${id}`).focus();
+  }
+});
+
+const tip = $("#tooltip");
+function showTip(target, x, y) {
+  // dialog は最前面の層に出るので、開いている間は中に入れる
+  const host = target.closest("dialog") ?? document.body;
+  if (tip.parentElement !== host) host.append(tip);
+  tip.textContent = target.dataset.tip;
+  tip.hidden = false;
+  tip.style.left = `${Math.min(x + 12, innerWidth - tip.offsetWidth - 8)}px`;
+  tip.style.top = `${Math.min(y + 12, innerHeight - tip.offsetHeight - 8)}px`;
+}
+function hideTip() {
+  tip.hidden = true;
+}
+document.addEventListener("pointermove", (e) => {
+  const t = e.target.closest?.("[data-tip]");
+  if (t) showTip(t, e.clientX, e.clientY);
+  else hideTip();
+});
+document.addEventListener("focusin", (e) => {
+  const t = e.target.closest?.("[data-tip]");
+  if (!t) return hideTip();
+  const box = t.getBoundingClientRect();
+  showTip(t, box.left, box.bottom);
+});
+$("#detail").addEventListener("close", hideTip);
+
+async function loadJson(path) {
+  const res = await fetch(path);
+  if (!res.ok) throw new Error(`${path}（${res.status}）`);
+  return res.json();
+}
+
+async function init() {
+  try {
+    const [inf, trending, cases] = await Promise.all(
+      ["data/influencers.json", "data/trending.json", "data/ad-bot-cases.json"].map(loadJson),
+    );
+    for (const p of inf.influencers) {
+      p.majors = Object.keys(inf.meta.genres).filter((m) => inf.meta.genres[m].some((c) => p.categories.includes(c)));
+    }
+    data = { ...inf, trending, cases };
+  } catch (err) {
+    const el = $("#load-error");
+    el.hidden = false;
+    el.textContent = `データを読み込めませんでした: ${err.message}`;
+    return;
+  }
+  state.trend.date = data.trending.days[0].date;
+  addEventListener("hashchange", showTab);
+  showTab();
+}
+
+if (location.protocol !== "file:") init();

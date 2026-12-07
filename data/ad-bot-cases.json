@@ -1,0 +1,393 @@
+{
+  "reportedCase": {
+    "title": "『アサシン クリード シャドウズ』紹介トレーラーのコメント欄（2024年9月の報道）",
+    "summary": [
+      "2024年9月、同作の紹介トレーラーのコメント欄に、よく似た称賛コメントが比較的新しいアカウントから投稿され、多くの高評価が付いていると指摘されました。",
+      "報じられた特徴: 「名前＋名字＋4桁の数字」のアカウント名、似た雰囲気のプロフィール画像、自己紹介が空欄。",
+      "bot であること、Ubisoft が関与したことは証明されていません。コメントはその後見えなくなりましたが、誰が削除したかは分かっていません。"
+    ],
+    "sources": [
+      {
+        "title": "MP1st（2024年9月15日）",
+        "url": "https://mp1st.com/news/report-ubisoft-allegedly-using-bots-to-promote-assassins-creed-shadows"
+      },
+      {
+        "title": "MeinMMO（2024年9月16日、ドイツ語）",
+        "url": "https://mein-mmo.de/en/did-ubisoft-pay-for-this-users-find-strange-comments-under-the-new-trailer-of-assassins-creed-shadows,1176305"
+      }
+    ]
+  },
+  "datasets": [
+    {
+      "id": "suspicious",
+      "title": "疑わしいパターンの例",
+      "video": "架空のゲーム『蒼天のレガリア』紹介トレーラー",
+      "comments": [
+        {
+          "user": "EmmaBrooks2000",
+          "text": "映像がとても美しくて発売が本当に楽しみです",
+          "postedAt": "2026-11-20T12:03Z",
+          "accountCreatedAt": "2026-11-02",
+          "likes": 4900
+        },
+        {
+          "user": "GraceReed2822",
+          "text": "このシリーズで一番の傑作になりそうです",
+          "postedAt": "2026-11-20T12:04Z",
+          "accountCreatedAt": "2026-11-03",
+          "likes": 4922
+        },
+        {
+          "user": "OliviaParker2137",
+          "text": "映像が本当に美しくて発売がとても楽しみです",
+          "postedAt": "2026-11-20T12:05Z",
+          "accountCreatedAt": "2026-11-03",
+          "likes": 4937
+        },
+        {
+          "user": "LilyQuinn3644",
+          "text": "予約しました。発売日が待ちきれません",
+          "postedAt": "2026-11-20T12:05Z",
+          "accountCreatedAt": "2026-11-04",
+          "likes": 4944
+        },
+        {
+          "user": "ZoeBailey2959",
+          "text": "このシリーズ最高の傑作になりそうです",
+          "postedAt": "2026-11-20T12:06Z",
+          "accountCreatedAt": "2026-11-04",
+          "likes": 4959
+        },
+        {
+          "user": "SophiaMorgan2274",
+          "text": "グラフィックが美しくて発売が本当に楽しみです",
+          "postedAt": "2026-11-20T12:07Z",
+          "accountCreatedAt": "2026-11-04",
+          "likes": 4974
+        },
+        {
+          "user": "ChloeEllis3781",
+          "text": "もう予約しました。発売日が待ちきれないです",
+          "postedAt": "2026-11-20T12:07Z",
+          "accountCreatedAt": "2026-11-05",
+          "likes": 4981
+        },
+        {
+          "user": "EmmaBrooks3096",
+          "text": "シリーズで一番の傑作になりそうな予感です",
+          "postedAt": "2026-11-20T12:08Z",
+          "accountCreatedAt": "2026-11-05",
+          "likes": 4996
+        },
+        {
+          "user": "MiaHayes2411",
+          "text": "世界観が素晴らしくて今すぐ遊びたいです",
+          "postedAt": "2026-11-20T12:09Z",
+          "accountCreatedAt": "2026-11-05",
+          "likes": 4911
+        },
+        {
+          "user": "GraceReed3918",
+          "text": "予約しました！発売日まで待ちきれません",
+          "postedAt": "2026-11-20T12:09Z",
+          "accountCreatedAt": "2026-11-06",
+          "likes": 4918
+        },
+        {
+          "user": "OliviaParker3233",
+          "text": "開発チームの愛が伝わる最高の映像です",
+          "postedAt": "2026-11-20T12:10Z",
+          "accountCreatedAt": "2026-11-06",
+          "likes": 4933
+        },
+        {
+          "user": "LilyQuinn2548",
+          "text": "世界観が本当に素晴らしくて今すぐ遊びたいです",
+          "postedAt": "2026-11-20T12:11Z",
+          "accountCreatedAt": "2026-11-06",
+          "likes": 4948
+        },
+        {
+          "user": "ZoeBailey4055",
+          "text": "映像がとても美しくて発売が楽しみです",
+          "postedAt": "2026-11-20T12:11Z",
+          "accountCreatedAt": "2026-11-02",
+          "likes": 4955
+        },
+        {
+          "user": "SophiaMorgan3370",
+          "text": "開発チームの愛が伝わってくる最高の映像です",
+          "postedAt": "2026-11-20T12:12Z",
+          "accountCreatedAt": "2026-11-02",
+          "likes": 4970
+        },
+        {
+          "user": "ChloeEllis2685",
+          "text": "世界観が素晴らしすぎて早く遊びたいです",
+          "postedAt": "2026-11-20T12:13Z",
+          "accountCreatedAt": "2026-11-02",
+          "likes": 4985
+        },
+        {
+          "user": "EmmaBrooks4192",
+          "text": "世界観が素晴らしくて早く遊びたいです",
+          "postedAt": "2026-11-20T12:13Z",
+          "accountCreatedAt": "2026-11-03",
+          "likes": 4992
+        },
+        {
+          "user": "MiaHayes3507",
+          "text": "開発の皆さんの愛が伝わる最高の映像です",
+          "postedAt": "2026-11-20T12:14Z",
+          "accountCreatedAt": "2026-11-03",
+          "likes": 4907
+        },
+        {
+          "user": "OliviaParker4329",
+          "text": "このシリーズで一番の傑作になりそう",
+          "postedAt": "2026-11-20T12:15Z",
+          "accountCreatedAt": "2026-11-04",
+          "likes": 4929
+        },
+        {
+          "user": "tanuki_game",
+          "text": "2:14の戦闘、回避のあとの硬直が短そうで気になる",
+          "postedAt": "2026-11-20T12:30Z",
+          "accountCreatedAt": "2017-03-01",
+          "likes": 0
+        },
+        {
+          "user": "よるの珈琲",
+          "text": "BGMが前作のアレンジなの熱い",
+          "postedAt": "2026-11-20T14:07Z",
+          "accountCreatedAt": "2017-09-28",
+          "likes": 53
+        },
+        {
+          "user": "mokumoku",
+          "text": "Switch版は出るのかな",
+          "postedAt": "2026-11-20T15:44Z",
+          "accountCreatedAt": "2018-04-27",
+          "likes": 106
+        },
+        {
+          "user": "kzk_42",
+          "text": "正直、UIは前の方が見やすかった",
+          "postedAt": "2026-11-20T17:21Z",
+          "accountCreatedAt": "2018-11-24",
+          "likes": 159
+        },
+        {
+          "user": "はるまき",
+          "text": "雪の表現すごいけどフレームレートが心配",
+          "postedAt": "2026-11-20T18:58Z",
+          "accountCreatedAt": "2019-06-23",
+          "likes": 212
+        },
+        {
+          "user": "sora",
+          "text": "主人公の声、あの人だよね？",
+          "postedAt": "2026-11-20T20:35Z",
+          "accountCreatedAt": "2020-01-20",
+          "likes": 25
+        },
+        {
+          "user": "岩塩",
+          "text": "体験版が出たら考える",
+          "postedAt": "2026-11-20T22:12Z",
+          "accountCreatedAt": "2020-08-18",
+          "likes": 78
+        },
+        {
+          "user": "nanashi_san",
+          "text": "マップ広そう。移動が面倒じゃないといいな",
+          "postedAt": "2026-11-20T23:49Z",
+          "accountCreatedAt": "2021-03-17",
+          "likes": 131
+        },
+        {
+          "user": "yumi_main",
+          "text": "弓があるの確認できた、勝った",
+          "postedAt": "2026-11-21T01:26Z",
+          "accountCreatedAt": "2021-10-14",
+          "likes": 184
+        },
+        {
+          "user": "cocoa",
+          "text": "字幕の大きさ変えられると助かります",
+          "postedAt": "2026-11-21T03:03Z",
+          "accountCreatedAt": "2022-05-13",
+          "likes": 237
+        },
+        {
+          "user": "REN",
+          "text": "前作の続きじゃないのか、ちょっと残念",
+          "postedAt": "2026-11-21T04:40Z",
+          "accountCreatedAt": "2022-12-10",
+          "likes": 50
+        },
+        {
+          "user": "mizu_iro",
+          "text": "0:48の橋の場面が好き",
+          "postedAt": "2026-11-21T06:17Z",
+          "accountCreatedAt": "2023-07-09",
+          "likes": 103
+        }
+      ]
+    },
+    {
+      "id": "natural",
+      "title": "自然なコメント欄の例",
+      "video": "架空のゲーム『霧の航路』紹介トレーラー",
+      "comments": [
+        {
+          "user": "tanuki_game",
+          "text": "2:14の戦闘、回避のあとの硬直が短そうで気になる",
+          "postedAt": "2026-11-20T12:04Z",
+          "accountCreatedAt": "2016-05-10",
+          "likes": 0
+        },
+        {
+          "user": "viewer_a",
+          "text": "発売日いつだろ",
+          "postedAt": "2026-11-20T12:40Z",
+          "accountCreatedAt": "2019-01-15",
+          "likes": 0
+        },
+        {
+          "user": "よるの珈琲",
+          "text": "BGMが前作のアレンジなの熱い",
+          "postedAt": "2026-11-20T13:15Z",
+          "accountCreatedAt": "2016-12-29",
+          "likes": 91
+        },
+        {
+          "user": "mokumoku",
+          "text": "Switch版は出るのかな",
+          "postedAt": "2026-11-20T14:26Z",
+          "accountCreatedAt": "2017-08-19",
+          "likes": 182
+        },
+        {
+          "user": "viewer_b",
+          "text": "馬に乗れるのうれしい",
+          "postedAt": "2026-11-20T15:23Z",
+          "accountCreatedAt": "2019-11-18",
+          "likes": 7
+        },
+        {
+          "user": "kzk_42",
+          "text": "正直、UIは前の方が見やすかった",
+          "postedAt": "2026-11-20T15:37Z",
+          "accountCreatedAt": "2018-04-09",
+          "likes": 273
+        },
+        {
+          "user": "はるまき",
+          "text": "雪の表現すごいけどフレームレートが心配",
+          "postedAt": "2026-11-20T16:48Z",
+          "accountCreatedAt": "2018-11-28",
+          "likes": 364
+        },
+        {
+          "user": "sora",
+          "text": "主人公の声、あの人だよね？",
+          "postedAt": "2026-11-20T17:59Z",
+          "accountCreatedAt": "2019-07-19",
+          "likes": 455
+        },
+        {
+          "user": "viewer_c",
+          "text": "ロード時間が短ければ神",
+          "postedAt": "2026-11-20T18:06Z",
+          "accountCreatedAt": "2020-09-20",
+          "likes": 14
+        },
+        {
+          "user": "岩塩",
+          "text": "体験版が出たら考える",
+          "postedAt": "2026-11-20T19:10Z",
+          "accountCreatedAt": "2020-03-08",
+          "likes": 546
+        },
+        {
+          "user": "hajimete_desu",
+          "text": "このシリーズ初めてだけど遊べますか",
+          "postedAt": "2026-11-20T20:20Z",
+          "accountCreatedAt": "2026-11-01",
+          "likes": 12
+        },
+        {
+          "user": "nanashi_san",
+          "text": "マップ広そう。移動が面倒じゃないといいな",
+          "postedAt": "2026-11-20T20:21Z",
+          "accountCreatedAt": "2020-10-27",
+          "likes": 37
+        },
+        {
+          "user": "viewer_d",
+          "text": "敵の種類が増えてそう",
+          "postedAt": "2026-11-20T20:49Z",
+          "accountCreatedAt": "2021-07-24",
+          "likes": 21
+        },
+        {
+          "user": "yumi_main",
+          "text": "弓があるの確認できた、勝った",
+          "postedAt": "2026-11-20T21:32Z",
+          "accountCreatedAt": "2021-06-17",
+          "likes": 128
+        },
+        {
+          "user": "cocoa",
+          "text": "字幕の大きさ変えられると助かります",
+          "postedAt": "2026-11-20T22:43Z",
+          "accountCreatedAt": "2022-02-05",
+          "likes": 219
+        },
+        {
+          "user": "viewer_e",
+          "text": "吹き替えあるのかな",
+          "postedAt": "2026-11-20T23:32Z",
+          "accountCreatedAt": "2022-05-27",
+          "likes": 28
+        },
+        {
+          "user": "REN",
+          "text": "前作の続きじゃないのか、ちょっと残念",
+          "postedAt": "2026-11-20T23:54Z",
+          "accountCreatedAt": "2022-09-26",
+          "likes": 310
+        },
+        {
+          "user": "mizu_iro",
+          "text": "0:48の橋の場面が好き",
+          "postedAt": "2026-11-21T01:05Z",
+          "accountCreatedAt": "2023-05-17",
+          "likes": 401
+        },
+        {
+          "user": "viewer_f",
+          "text": "セーブ枠は多めでお願いします",
+          "postedAt": "2026-11-21T02:15Z",
+          "accountCreatedAt": "2023-03-30",
+          "likes": 35
+        },
+        {
+          "user": "ぽんず",
+          "text": "協力プレイあるなら友達と買う",
+          "postedAt": "2026-11-21T02:16Z",
+          "accountCreatedAt": "2024-01-05",
+          "likes": 492
+        },
+        {
+          "user": "hiro1990",
+          "text": "価格まだ出てないよね",
+          "postedAt": "2026-11-21T03:27Z",
+          "accountCreatedAt": "2024-08-25",
+          "likes": 583
+        }
+      ]
+    }
+  ]
+}

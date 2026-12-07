@@ -1,0 +1,1547 @@
+{
+  "meta": {
+    "updated": "2026-12-07",
+    "ageBands": [
+      "13-17",
+      "18-24",
+      "25-34",
+      "35-44",
+      "45-54",
+      "55+"
+    ],
+    "labels": {
+      "fictional": "kind=fictional: 架空アカウント。すべて合成データ。"
+    },
+    "genres": {
+      "ゲーム": [
+        "ゲーム実況",
+        "インディー",
+        "ゲームレビュー",
+        "RPG",
+        "ホラー",
+        "VTuber",
+        "ライブ配信",
+        "ファミリー向け"
+      ],
+      "おでかけ・旅行・グルメ": [
+        "おでかけ",
+        "旅行",
+        "施設レポート",
+        "グルメ",
+        "子連れ"
+      ],
+      "占い・スピリチュアル": [
+        "占星術",
+        "タロット",
+        "開運・風水",
+        "パワースポット",
+        "瞑想"
+      ],
+      "美容・ファッション・健康": [
+        "コスメ",
+        "美容",
+        "ファッション",
+        "フィットネス",
+        "ダイエット"
+      ],
+      "音楽・お笑い・エンタメ": [
+        "歌",
+        "ダンス",
+        "お笑い",
+        "映画・アニメ紹介",
+        "コスプレ",
+        "グラビア",
+        "イベント出演"
+      ],
+      "学び・仕事・ガジェット": [
+        "勉強法",
+        "ビジネス",
+        "お金の知識",
+        "ガジェット"
+      ]
+    },
+    "genders": {
+      "female": "女性",
+      "male": "男性"
+    },
+    "lifeStages": {
+      "student": "学生",
+      "worker": "社会人",
+      "parent": "子育て中",
+      "senior": "シニア"
+    }
+  },
+  "influencers": [
+    {
+      "kind": "fictional",
+      "id": "indie-lantern",
+      "name": "灯里インディー研究所（架空）",
+      "categories": [
+        "インディー",
+        "ゲームレビュー"
+      ],
+      "regions": [
+        "全国"
+      ],
+      "language": "ja",
+      "description": "発売前のインディーゲームを丁寧に遊んで感想を出す架空のチャンネル。",
+      "platforms": [
+        {
+          "name": "YouTube",
+          "followers": 84000
+        },
+        {
+          "name": "X",
+          "followers": 31000
+        }
+      ],
+      "postsPerWeek": 4,
+      "avgViews": 29000,
+      "ageEstimate": {
+        "13-17": 8,
+        "18-24": 34,
+        "25-34": 38,
+        "35-44": 14,
+        "45-54": 4,
+        "55+": 2
+      },
+      "signals": {
+        "engagementRate": 7.4,
+        "followerHistory": [
+          66153,
+          67542,
+          69244,
+          70553,
+          72183,
+          74154,
+          75400,
+          76983,
+          78761,
+          80250,
+          82272,
+          84000
+        ],
+        "commentLikeRatio": 0.031,
+        "duplicateCommentRate": 0.03
+      },
+      "genderEstimate": {
+        "female": 32,
+        "male": 68
+      },
+      "lifeEstimate": {
+        "student": 29,
+        "worker": 59,
+        "parent": 11,
+        "senior": 1
+      }
+    },
+    {
+      "kind": "fictional",
+      "id": "rpg-kogane",
+      "name": "こがねのRPG夜話（架空）",
+      "categories": [
+        "RPG",
+        "ライブ配信"
+      ],
+      "regions": [
+        "関西"
+      ],
+      "language": "ja",
+      "description": "RPG の長時間配信が中心の架空の配信者。",
+      "platforms": [
+        {
+          "name": "YouTube",
+          "followers": 215000
+        },
+        {
+          "name": "Twitch",
+          "followers": 62000
+        }
+      ],
+      "postsPerWeek": 6,
+      "avgViews": 54000,
+      "ageEstimate": {
+        "13-17": 6,
+        "18-24": 27,
+        "25-34": 41,
+        "35-44": 19,
+        "45-54": 5,
+        "55+": 2
+      },
+      "signals": {
+        "engagementRate": 4.6,
+        "followerHistory": [
+          183246,
+          185811,
+          188933,
+          191314,
+          194260,
+          197796,
+          200011,
+          202811,
+          205934,
+          208529,
+          212032,
+          215000
+        ],
+        "commentLikeRatio": 0.022,
+        "duplicateCommentRate": 0.06
+      },
+      "genderEstimate": {
+        "female": 27,
+        "male": 73
+      },
+      "lifeEstimate": {
+        "student": 23,
+        "worker": 62,
+        "parent": 14,
+        "senior": 1
+      }
+    },
+    {
+      "kind": "fictional",
+      "id": "family-park",
+      "name": "おでかけ三姉妹ママ（架空）",
+      "categories": [
+        "おでかけ",
+        "子連れ",
+        "施設レポート"
+      ],
+      "regions": [
+        "関東"
+      ],
+      "language": "ja",
+      "description": "子ども連れで行ける施設を紹介する架空のアカウント。",
+      "platforms": [
+        {
+          "name": "Instagram",
+          "followers": 128000
+        },
+        {
+          "name": "TikTok",
+          "followers": 74000
+        }
+      ],
+      "postsPerWeek": 5,
+      "avgViews": 41000,
+      "ageEstimate": {
+        "13-17": 1,
+        "18-24": 11,
+        "25-34": 46,
+        "35-44": 33,
+        "45-54": 7,
+        "55+": 2
+      },
+      "signals": {
+        "engagementRate": 5.8,
+        "followerHistory": [
+          104270,
+          106147,
+          108440,
+          110197,
+          112379,
+          115009,
+          116665,
+          118765,
+          121117,
+          123079,
+          125737,
+          128000
+        ],
+        "commentLikeRatio": 0.027,
+        "duplicateCommentRate": 0.05
+      },
+      "genderEstimate": {
+        "female": 82,
+        "male": 18
+      },
+      "lifeEstimate": {
+        "student": 7,
+        "worker": 22,
+        "parent": 69,
+        "senior": 2
+      }
+    },
+    {
+      "kind": "fictional",
+      "id": "tokai-trip",
+      "name": "東海ぶらり旅ノート（架空）",
+      "categories": [
+        "旅行",
+        "グルメ",
+        "施設レポート"
+      ],
+      "regions": [
+        "東海"
+      ],
+      "language": "ja",
+      "description": "愛知・岐阜・三重のお出かけ先を紹介する架空のチャンネル。",
+      "platforms": [
+        {
+          "name": "YouTube",
+          "followers": 57000
+        },
+        {
+          "name": "Instagram",
+          "followers": 43000
+        }
+      ],
+      "postsPerWeek": 3,
+      "avgViews": 23000,
+      "ageEstimate": {
+        "13-17": 2,
+        "18-24": 12,
+        "25-34": 31,
+        "35-44": 32,
+        "45-54": 17,
+        "55+": 6
+      },
+      "signals": {
+        "engagementRate": 6.2,
+        "followerHistory": [
+          47494,
+          48254,
+          49180,
+          49888,
+          50766,
+          51822,
+          52485,
+          53325,
+          54264,
+          55045,
+          56102,
+          57000
+        ],
+        "commentLikeRatio": 0.029,
+        "duplicateCommentRate": 0.04
+      },
+      "genderEstimate": {
+        "female": 54,
+        "male": 46
+      },
+      "lifeEstimate": {
+        "student": 8,
+        "worker": 51,
+        "parent": 32,
+        "senior": 9
+      }
+    },
+    {
+      "kind": "fictional",
+      "id": "kyushu-gourmet",
+      "name": "博多はしご飯（架空）",
+      "categories": [
+        "グルメ",
+        "旅行"
+      ],
+      "regions": [
+        "九州"
+      ],
+      "language": "ja",
+      "description": "九州の食べ歩きを短い動画で出す架空のアカウント。",
+      "platforms": [
+        {
+          "name": "TikTok",
+          "followers": 192000
+        },
+        {
+          "name": "Instagram",
+          "followers": 66000
+        }
+      ],
+      "postsPerWeek": 7,
+      "avgViews": 88000,
+      "ageEstimate": {
+        "13-17": 9,
+        "18-24": 33,
+        "25-34": 34,
+        "35-44": 17,
+        "45-54": 5,
+        "55+": 2
+      },
+      "signals": {
+        "engagementRate": 6.9,
+        "followerHistory": [
+          138598,
+          141647,
+          145188,
+          147947,
+          151498,
+          165890,
+          171033,
+          175480,
+          178990,
+          183107,
+          188051,
+          192000
+        ],
+        "commentLikeRatio": 0.018,
+        "duplicateCommentRate": 0.07
+      },
+      "genderEstimate": {
+        "female": 56,
+        "male": 44
+      },
+      "lifeEstimate": {
+        "student": 30,
+        "worker": 52,
+        "parent": 15,
+        "senior": 3
+      }
+    },
+    {
+      "kind": "fictional",
+      "id": "en-pixel",
+      "name": "PixelHarbor（架空）",
+      "categories": [
+        "インディー",
+        "ゲームレビュー"
+      ],
+      "regions": [
+        "海外"
+      ],
+      "language": "en",
+      "description": "英語でインディーゲームを紹介する架空のチャンネル。",
+      "platforms": [
+        {
+          "name": "YouTube",
+          "followers": 143000
+        },
+        {
+          "name": "X",
+          "followers": 28000
+        }
+      ],
+      "postsPerWeek": 3,
+      "avgViews": 47000,
+      "ageEstimate": {
+        "13-17": 7,
+        "18-24": 31,
+        "25-34": 40,
+        "35-44": 16,
+        "45-54": 4,
+        "55+": 2
+      },
+      "signals": {
+        "engagementRate": 5.1,
+        "followerHistory": [
+          120508,
+          122316,
+          124518,
+          126199,
+          128281,
+          130782,
+          132351,
+          134336,
+          136553,
+          138396,
+          140887,
+          143000
+        ],
+        "commentLikeRatio": 0.024,
+        "duplicateCommentRate": 0.05
+      },
+      "genderEstimate": {
+        "female": 29,
+        "male": 71
+      },
+      "lifeEstimate": {
+        "student": 31,
+        "worker": 58,
+        "parent": 10,
+        "senior": 1
+      }
+    },
+    {
+      "kind": "fictional",
+      "id": "boost-gamer",
+      "name": "爆伸びゲーマーZ（架空・要注意例）",
+      "categories": [
+        "ゲーム実況"
+      ],
+      "regions": [
+        "全国"
+      ],
+      "language": "ja",
+      "description": "要注意判定を見せるための架空アカウント。実在の人物とは関係ありません。",
+      "platforms": [
+        {
+          "name": "YouTube",
+          "followers": 920000
+        },
+        {
+          "name": "TikTok",
+          "followers": 410000
+        }
+      ],
+      "postsPerWeek": 14,
+      "avgViews": 8000,
+      "ageEstimate": {
+        "13-17": 22,
+        "18-24": 31,
+        "25-34": 24,
+        "35-44": 13,
+        "45-54": 7,
+        "55+": 3
+      },
+      "signals": {
+        "engagementRate": 0.35,
+        "followerHistory": [
+          283798,
+          286920,
+          289215,
+          399117,
+          403108,
+          405930,
+          617014,
+          622567,
+          630038,
+          633818,
+          912698,
+          920000
+        ],
+        "commentLikeRatio": 0.0011,
+        "duplicateCommentRate": 0.46
+      },
+      "genderEstimate": {
+        "female": 30,
+        "male": 70
+      },
+      "lifeEstimate": {
+        "student": 45,
+        "worker": 42,
+        "parent": 11,
+        "senior": 2
+      }
+    },
+    {
+      "kind": "fictional",
+      "id": "luxe-spot",
+      "name": "映えスポット女王（架空・要注意例）",
+      "categories": [
+        "おでかけ",
+        "施設レポート",
+        "美容"
+      ],
+      "regions": [
+        "関東"
+      ],
+      "language": "ja",
+      "description": "要注意判定を見せるための架空アカウント。実在の人物とは関係ありません。",
+      "platforms": [
+        {
+          "name": "Instagram",
+          "followers": 356000
+        }
+      ],
+      "postsPerWeek": 9,
+      "avgViews": 12000,
+      "ageEstimate": {
+        "13-17": 4,
+        "18-24": 22,
+        "25-34": 37,
+        "35-44": 24,
+        "45-54": 10,
+        "55+": 3
+      },
+      "signals": {
+        "engagementRate": 0.9,
+        "followerHistory": [
+          210152,
+          213304,
+          215864,
+          218023,
+          263808,
+          267501,
+          270444,
+          272878,
+          343826,
+          348296,
+          351779,
+          356000
+        ],
+        "commentLikeRatio": 0.0028,
+        "duplicateCommentRate": 0.29
+      },
+      "genderEstimate": {
+        "female": 74,
+        "male": 26
+      },
+      "lifeEstimate": {
+        "student": 18,
+        "worker": 55,
+        "parent": 24,
+        "senior": 3
+      }
+    },
+    {
+      "kind": "fictional",
+      "id": "tarot-shizuku",
+      "name": "月詠みしずく（架空）",
+      "categories": [
+        "タロット",
+        "占星術"
+      ],
+      "regions": [
+        "関東"
+      ],
+      "language": "ja",
+      "description": "週ごとの運勢をタロットで読む架空のアカウント。",
+      "platforms": [
+        {
+          "name": "YouTube",
+          "followers": 96000
+        },
+        {
+          "name": "X",
+          "followers": 52000
+        }
+      ],
+      "postsPerWeek": 5,
+      "avgViews": 31000,
+      "ageEstimate": {
+        "13-17": 3,
+        "18-24": 18,
+        "25-34": 34,
+        "35-44": 27,
+        "45-54": 13,
+        "55+": 5
+      },
+      "genderEstimate": {
+        "female": 84,
+        "male": 16
+      },
+      "lifeEstimate": {
+        "student": 12,
+        "worker": 58,
+        "parent": 24,
+        "senior": 6
+      },
+      "signals": {
+        "engagementRate": 6.4,
+        "followerHistory": [
+          79090,
+          80435,
+          82076,
+          83332,
+          84890,
+          86766,
+          87946,
+          89441,
+          91114,
+          92508,
+          94395,
+          96000
+        ],
+        "commentLikeRatio": 0.028,
+        "duplicateCommentRate": 0.08
+      }
+    },
+    {
+      "kind": "fictional",
+      "id": "kaiun-meguri",
+      "name": "開運めぐり庵（架空）",
+      "categories": [
+        "開運・風水",
+        "パワースポット"
+      ],
+      "regions": [
+        "関西"
+      ],
+      "language": "ja",
+      "description": "寺社や開運スポットを歩いて紹介する架空のアカウント。",
+      "platforms": [
+        {
+          "name": "Instagram",
+          "followers": 74000
+        },
+        {
+          "name": "YouTube",
+          "followers": 38000
+        }
+      ],
+      "postsPerWeek": 3,
+      "avgViews": 18000,
+      "ageEstimate": {
+        "13-17": 1,
+        "18-24": 8,
+        "25-34": 24,
+        "35-44": 31,
+        "45-54": 24,
+        "55+": 12
+      },
+      "genderEstimate": {
+        "female": 71,
+        "male": 29
+      },
+      "lifeEstimate": {
+        "student": 4,
+        "worker": 48,
+        "parent": 30,
+        "senior": 18
+      },
+      "signals": {
+        "engagementRate": 5.6,
+        "followerHistory": [
+          63071,
+          63954,
+          65028,
+          65847,
+          66861,
+          68078,
+          68840,
+          69804,
+          70879,
+          71772,
+          72978,
+          74000
+        ],
+        "commentLikeRatio": 0.024,
+        "duplicateCommentRate": 0.07
+      }
+    },
+    {
+      "kind": "fictional",
+      "id": "astra-moon",
+      "name": "Astra Moon Notes（架空）",
+      "categories": [
+        "占星術",
+        "瞑想"
+      ],
+      "regions": [
+        "海外"
+      ],
+      "language": "en",
+      "description": "英語で星読みと瞑想を届ける架空のアカウント。",
+      "platforms": [
+        {
+          "name": "TikTok",
+          "followers": 231000
+        }
+      ],
+      "postsPerWeek": 7,
+      "avgViews": 76000,
+      "ageEstimate": {
+        "13-17": 10,
+        "18-24": 38,
+        "25-34": 32,
+        "35-44": 13,
+        "45-54": 5,
+        "55+": 2
+      },
+      "genderEstimate": {
+        "female": 79,
+        "male": 21
+      },
+      "lifeEstimate": {
+        "student": 34,
+        "worker": 52,
+        "parent": 12,
+        "senior": 2
+      },
+      "signals": {
+        "engagementRate": 5.2,
+        "followerHistory": [
+          179887,
+          183845,
+          188698,
+          192434,
+          197091,
+          202728,
+          206296,
+          210835,
+          215937,
+          220213,
+          226027,
+          231000
+        ],
+        "commentLikeRatio": 0.019,
+        "duplicateCommentRate": 0.09
+      }
+    },
+    {
+      "kind": "fictional",
+      "id": "cosme-techo",
+      "name": "毎朝コスメ手帖（架空）",
+      "categories": [
+        "コスメ",
+        "美容"
+      ],
+      "regions": [
+        "関東"
+      ],
+      "language": "ja",
+      "description": "朝の支度で使うコスメを紹介する架空のアカウント。",
+      "platforms": [
+        {
+          "name": "Instagram",
+          "followers": 168000
+        },
+        {
+          "name": "TikTok",
+          "followers": 93000
+        }
+      ],
+      "postsPerWeek": 6,
+      "avgViews": 52000,
+      "ageEstimate": {
+        "13-17": 8,
+        "18-24": 39,
+        "25-34": 36,
+        "35-44": 12,
+        "45-54": 4,
+        "55+": 1
+      },
+      "genderEstimate": {
+        "female": 91,
+        "male": 9
+      },
+      "lifeEstimate": {
+        "student": 31,
+        "worker": 55,
+        "parent": 13,
+        "senior": 1
+      },
+      "signals": {
+        "engagementRate": 4.9,
+        "followerHistory": [
+          135321,
+          137892,
+          141036,
+          143448,
+          146446,
+          150063,
+          152344,
+          155239,
+          158483,
+          161193,
+          164868,
+          168000
+        ],
+        "commentLikeRatio": 0.021,
+        "duplicateCommentRate": 0.08
+      }
+    },
+    {
+      "kind": "fictional",
+      "id": "gym-30",
+      "name": "30分ジム通信（架空）",
+      "categories": [
+        "フィットネス",
+        "ダイエット"
+      ],
+      "regions": [
+        "全国"
+      ],
+      "language": "ja",
+      "description": "短時間の運動メニューを出す架空のチャンネル。",
+      "platforms": [
+        {
+          "name": "YouTube",
+          "followers": 122000
+        }
+      ],
+      "postsPerWeek": 3,
+      "avgViews": 44000,
+      "ageEstimate": {
+        "13-17": 3,
+        "18-24": 20,
+        "25-34": 37,
+        "35-44": 26,
+        "45-54": 11,
+        "55+": 3
+      },
+      "genderEstimate": {
+        "female": 48,
+        "male": 52
+      },
+      "lifeEstimate": {
+        "student": 10,
+        "worker": 68,
+        "parent": 20,
+        "senior": 2
+      },
+      "signals": {
+        "engagementRate": 4.1,
+        "followerHistory": [
+          102811,
+          104353,
+          106231,
+          107665,
+          109441,
+          111575,
+          112914,
+          114608,
+          116499,
+          118072,
+          120197,
+          122000
+        ],
+        "commentLikeRatio": 0.02,
+        "duplicateCommentRate": 0.05
+      }
+    },
+    {
+      "kind": "fictional",
+      "id": "haru-look",
+      "name": "데일리룩 하루（架空）",
+      "categories": [
+        "ファッション",
+        "コスメ"
+      ],
+      "regions": [
+        "海外"
+      ],
+      "language": "ko",
+      "description": "韓国語で日々の服装を紹介する架空のアカウント。",
+      "platforms": [
+        {
+          "name": "Instagram",
+          "followers": 87000
+        }
+      ],
+      "postsPerWeek": 5,
+      "avgViews": 27000,
+      "ageEstimate": {
+        "13-17": 9,
+        "18-24": 44,
+        "25-34": 33,
+        "35-44": 10,
+        "45-54": 3,
+        "55+": 1
+      },
+      "genderEstimate": {
+        "female": 86,
+        "male": 14
+      },
+      "lifeEstimate": {
+        "student": 38,
+        "worker": 52,
+        "parent": 9,
+        "senior": 1
+      },
+      "signals": {
+        "engagementRate": 6.7,
+        "followerHistory": [
+          69291,
+          70677,
+          72373,
+          73676,
+          75297,
+          77255,
+          78491,
+          80061,
+          81822,
+          83295,
+          85294,
+          87000
+        ],
+        "commentLikeRatio": 0.026,
+        "duplicateCommentRate": 0.06
+      }
+    },
+    {
+      "kind": "fictional",
+      "id": "yofukashi-konto",
+      "name": "夜更かしコント部（架空）",
+      "categories": [
+        "お笑い"
+      ],
+      "regions": [
+        "関西"
+      ],
+      "language": "ja",
+      "description": "短いコントを投稿する架空の二人組。",
+      "platforms": [
+        {
+          "name": "YouTube",
+          "followers": 340000
+        },
+        {
+          "name": "TikTok",
+          "followers": 520000
+        }
+      ],
+      "postsPerWeek": 5,
+      "avgViews": 190000,
+      "ageEstimate": {
+        "13-17": 26,
+        "18-24": 37,
+        "25-34": 23,
+        "35-44": 9,
+        "45-54": 3,
+        "55+": 2
+      },
+      "genderEstimate": {
+        "female": 49,
+        "male": 51
+      },
+      "lifeEstimate": {
+        "student": 52,
+        "worker": 37,
+        "parent": 9,
+        "senior": 2
+      },
+      "signals": {
+        "engagementRate": 4.4,
+        "followerHistory": [
+          258892,
+          265105,
+          272740,
+          278631,
+          285987,
+          294910,
+          300572,
+          307786,
+          315912,
+          322736,
+          332031,
+          340000
+        ],
+        "commentLikeRatio": 0.017,
+        "duplicateCommentRate": 0.07
+      }
+    },
+    {
+      "kind": "fictional",
+      "id": "aoi-uta",
+      "name": "弾き語りのあおい（架空）",
+      "categories": [
+        "歌"
+      ],
+      "regions": [
+        "九州"
+      ],
+      "language": "ja",
+      "description": "弾き語りとライブ告知をする架空の歌い手。",
+      "platforms": [
+        {
+          "name": "YouTube",
+          "followers": 43000
+        },
+        {
+          "name": "X",
+          "followers": 19000
+        }
+      ],
+      "postsPerWeek": 2,
+      "avgViews": 15000,
+      "ageEstimate": {
+        "13-17": 11,
+        "18-24": 31,
+        "25-34": 29,
+        "35-44": 17,
+        "45-54": 8,
+        "55+": 4
+      },
+      "genderEstimate": {
+        "female": 57,
+        "male": 43
+      },
+      "lifeEstimate": {
+        "student": 30,
+        "worker": 54,
+        "parent": 12,
+        "senior": 4
+      },
+      "signals": {
+        "engagementRate": 7.8,
+        "followerHistory": [
+          35830,
+          36403,
+          37102,
+          37636,
+          38298,
+          39095,
+          39595,
+          40229,
+          40937,
+          41526,
+          42323,
+          43000
+        ],
+        "commentLikeRatio": 0.034,
+        "duplicateCommentRate": 0.04
+      }
+    },
+    {
+      "kind": "fictional",
+      "id": "xiaoyu-dance",
+      "name": "小宇舞蹈日记（架空）",
+      "categories": [
+        "ダンス"
+      ],
+      "regions": [
+        "海外"
+      ],
+      "language": "zh",
+      "description": "中国語でダンスの練習を発信する架空のアカウント。",
+      "platforms": [
+        {
+          "name": "TikTok",
+          "followers": 410000
+        }
+      ],
+      "postsPerWeek": 6,
+      "avgViews": 150000,
+      "ageEstimate": {
+        "13-17": 21,
+        "18-24": 45,
+        "25-34": 24,
+        "35-44": 7,
+        "45-54": 2,
+        "55+": 1
+      },
+      "genderEstimate": {
+        "female": 69,
+        "male": 31
+      },
+      "lifeEstimate": {
+        "student": 51,
+        "worker": 40,
+        "parent": 8,
+        "senior": 1
+      },
+      "signals": {
+        "engagementRate": 4,
+        "followerHistory": [
+          315717,
+          322978,
+          331892,
+          338762,
+          347333,
+          357718,
+          364300,
+          372679,
+          382108,
+          390018,
+          400782,
+          410000
+        ],
+        "commentLikeRatio": 0.015,
+        "duplicateCommentRate": 0.09
+      }
+    },
+    {
+      "kind": "fictional",
+      "id": "asakatsu-note",
+      "name": "朝活ノート先生（架空）",
+      "categories": [
+        "勉強法",
+        "ビジネス"
+      ],
+      "regions": [
+        "全国"
+      ],
+      "language": "ja",
+      "description": "勉強の続け方と仕事術を話す架空のチャンネル。",
+      "platforms": [
+        {
+          "name": "YouTube",
+          "followers": 91000
+        },
+        {
+          "name": "X",
+          "followers": 47000
+        }
+      ],
+      "postsPerWeek": 4,
+      "avgViews": 33000,
+      "ageEstimate": {
+        "13-17": 7,
+        "18-24": 30,
+        "25-34": 36,
+        "35-44": 19,
+        "45-54": 6,
+        "55+": 2
+      },
+      "genderEstimate": {
+        "female": 44,
+        "male": 56
+      },
+      "lifeEstimate": {
+        "student": 36,
+        "worker": 52,
+        "parent": 11,
+        "senior": 1
+      },
+      "signals": {
+        "engagementRate": 5.3,
+        "followerHistory": [
+          76686,
+          77836,
+          79237,
+          80307,
+          81632,
+          83224,
+          84223,
+          85486,
+          86897,
+          88070,
+          89655,
+          91000
+        ],
+        "commentLikeRatio": 0.025,
+        "duplicateCommentRate": 0.05
+      }
+    },
+    {
+      "kind": "fictional",
+      "id": "gadget-kaifu",
+      "name": "ガジェット開封室（架空）",
+      "categories": [
+        "ガジェット"
+      ],
+      "regions": [
+        "東海"
+      ],
+      "language": "ja",
+      "description": "家電や小物を開けて試す架空のチャンネル。",
+      "platforms": [
+        {
+          "name": "YouTube",
+          "followers": 205000
+        }
+      ],
+      "postsPerWeek": 3,
+      "avgViews": 68000,
+      "ageEstimate": {
+        "13-17": 5,
+        "18-24": 19,
+        "25-34": 35,
+        "35-44": 27,
+        "45-54": 11,
+        "55+": 3
+      },
+      "genderEstimate": {
+        "female": 17,
+        "male": 83
+      },
+      "lifeEstimate": {
+        "student": 14,
+        "worker": 63,
+        "parent": 20,
+        "senior": 3
+      },
+      "signals": {
+        "engagementRate": 3.8,
+        "followerHistory": [
+          176715,
+          179012,
+          181805,
+          183932,
+          186562,
+          189715,
+          191688,
+          194180,
+          196957,
+          199261,
+          202369,
+          205000
+        ],
+        "commentLikeRatio": 0.021,
+        "duplicateCommentRate": 0.05
+      }
+    },
+    {
+      "kind": "fictional",
+      "id": "okane-zemi",
+      "name": "暮らしのお金ゼミ（架空）",
+      "categories": [
+        "お金の知識"
+      ],
+      "regions": [
+        "全国"
+      ],
+      "language": "ja",
+      "description": "家計の基本を解説する架空のチャンネル。",
+      "platforms": [
+        {
+          "name": "YouTube",
+          "followers": 158000
+        }
+      ],
+      "postsPerWeek": 2,
+      "avgViews": 61000,
+      "ageEstimate": {
+        "13-17": 1,
+        "18-24": 8,
+        "25-34": 28,
+        "35-44": 33,
+        "45-54": 21,
+        "55+": 9
+      },
+      "genderEstimate": {
+        "female": 51,
+        "male": 49
+      },
+      "lifeEstimate": {
+        "student": 4,
+        "worker": 50,
+        "parent": 35,
+        "senior": 11
+      },
+      "signals": {
+        "engagementRate": 3.9,
+        "followerHistory": [
+          137755,
+          139408,
+          141415,
+          142942,
+          144829,
+          147088,
+          148500,
+          150282,
+          152266,
+          153910,
+          156126,
+          158000
+        ],
+        "commentLikeRatio": 0.023,
+        "duplicateCommentRate": 0.06
+      }
+    },
+    {
+      "kind": "fictional",
+      "id": "neonbyte-mika",
+      "name": "NeonByte Mika（架空）",
+      "categories": [
+        "ゲームレビュー",
+        "インディー"
+      ],
+      "regions": [
+        "海外"
+      ],
+      "language": "en",
+      "description": "英語で体験版を短く紹介する架空のアカウント。",
+      "platforms": [
+        {
+          "name": "TikTok",
+          "followers": 268000
+        }
+      ],
+      "postsPerWeek": 7,
+      "avgViews": 112000,
+      "ageEstimate": {
+        "13-17": 15,
+        "18-24": 42,
+        "25-34": 30,
+        "35-44": 9,
+        "45-54": 3,
+        "55+": 1
+      },
+      "genderEstimate": {
+        "female": 43,
+        "male": 57
+      },
+      "lifeEstimate": {
+        "student": 43,
+        "worker": 48,
+        "parent": 8,
+        "senior": 1
+      },
+      "signals": {
+        "engagementRate": 5.9,
+        "followerHistory": [
+          190831,
+          196556,
+          203632,
+          209130,
+          216031,
+          224456,
+          229843,
+          236738,
+          244550,
+          251153,
+          260194,
+          268000
+        ],
+        "commentLikeRatio": 0.02,
+        "duplicateCommentRate": 0.06
+      }
+    },
+    {
+      "kind": "fictional",
+      "id": "seoul-walk",
+      "name": "서울산책로그（架空）",
+      "categories": [
+        "旅行",
+        "おでかけ"
+      ],
+      "regions": [
+        "海外"
+      ],
+      "language": "ko",
+      "description": "韓国語で散歩と旅先を紹介する架空のアカウント。",
+      "platforms": [
+        {
+          "name": "Instagram",
+          "followers": 66000
+        }
+      ],
+      "postsPerWeek": 4,
+      "avgViews": 21000,
+      "ageEstimate": {
+        "13-17": 3,
+        "18-24": 27,
+        "25-34": 41,
+        "35-44": 20,
+        "45-54": 7,
+        "55+": 2
+      },
+      "genderEstimate": {
+        "female": 66,
+        "male": 34
+      },
+      "lifeEstimate": {
+        "student": 19,
+        "worker": 63,
+        "parent": 15,
+        "senior": 3
+      },
+      "signals": {
+        "engagementRate": 6.1,
+        "followerHistory": [
+          53763,
+          54731,
+          55913,
+          56819,
+          57944,
+          59300,
+          60154,
+          61237,
+          62450,
+          63462,
+          64833,
+          66000
+        ],
+        "commentLikeRatio": 0.027,
+        "duplicateCommentRate": 0.05
+      }
+    },
+    {
+      "kind": "fictional",
+      "id": "banye-games",
+      "name": "半夜游戏屋（架空）",
+      "categories": [
+        "インディー",
+        "ゲーム実況"
+      ],
+      "regions": [
+        "海外"
+      ],
+      "language": "zh",
+      "description": "中国語でインディーゲームを遊ぶ架空のチャンネル。",
+      "platforms": [
+        {
+          "name": "YouTube",
+          "followers": 118000
+        }
+      ],
+      "postsPerWeek": 4,
+      "avgViews": 39000,
+      "ageEstimate": {
+        "13-17": 9,
+        "18-24": 39,
+        "25-34": 37,
+        "35-44": 11,
+        "45-54": 3,
+        "55+": 1
+      },
+      "genderEstimate": {
+        "female": 24,
+        "male": 76
+      },
+      "lifeEstimate": {
+        "student": 37,
+        "worker": 55,
+        "parent": 7,
+        "senior": 1
+      },
+      "signals": {
+        "engagementRate": 5,
+        "followerHistory": [
+          95047,
+          96853,
+          99061,
+          100755,
+          102861,
+          105402,
+          107004,
+          109037,
+          111316,
+          113219,
+          115800,
+          118000
+        ],
+        "commentLikeRatio": 0.022,
+        "duplicateCommentRate": 0.07
+      }
+    },
+    {
+      "kind": "fictional",
+      "id": "japan-weekend",
+      "name": "Japan Weekend Walker（架空）",
+      "categories": [
+        "旅行",
+        "施設レポート",
+        "グルメ"
+      ],
+      "regions": [
+        "全国",
+        "海外"
+      ],
+      "language": "en",
+      "description": "日本のお出かけ先を英語で紹介する架空のチャンネル。訪日客向け。",
+      "platforms": [
+        {
+          "name": "YouTube",
+          "followers": 134000
+        },
+        {
+          "name": "Instagram",
+          "followers": 58000
+        }
+      ],
+      "postsPerWeek": 3,
+      "avgViews": 49000,
+      "ageEstimate": {
+        "13-17": 3,
+        "18-24": 18,
+        "25-34": 39,
+        "35-44": 25,
+        "45-54": 11,
+        "55+": 4
+      },
+      "genderEstimate": {
+        "female": 47,
+        "male": 53
+      },
+      "lifeEstimate": {
+        "student": 11,
+        "worker": 66,
+        "parent": 17,
+        "senior": 6
+      },
+      "signals": {
+        "engagementRate": 5.4,
+        "followerHistory": [
+          110397,
+          112274,
+          114564,
+          116317,
+          118492,
+          121111,
+          122758,
+          124845,
+          127180,
+          129126,
+          131760,
+          134000
+        ],
+        "commentLikeRatio": 0.026,
+        "duplicateCommentRate": 0.05
+      }
+    }
+  ]
+}

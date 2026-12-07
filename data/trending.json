@@ -1,0 +1,167 @@
+{
+  "note": "すべて架空のアカウントと合成の数値です。",
+  "days": [
+    {
+      "date": "2026-12-07",
+      "items": [
+        {
+          "name": "灯里インディー研究所（架空）",
+          "platform": "YouTube",
+          "language": "ja",
+          "category": "ゲーム",
+          "change": 18.4,
+          "topic": "体験版まとめ動画が伸びた"
+        },
+        {
+          "name": "博多はしご飯（架空）",
+          "platform": "TikTok",
+          "language": "ja",
+          "category": "おでかけ・旅行・グルメ",
+          "change": 15.2,
+          "topic": "冬の屋台シリーズ"
+        },
+        {
+          "name": "おでかけ三姉妹ママ（架空）",
+          "platform": "Instagram",
+          "language": "ja",
+          "category": "おでかけ・旅行・グルメ",
+          "change": 9.7,
+          "topic": "屋内あそび場の特集"
+        },
+        {
+          "name": "こがねのRPG夜話（架空）",
+          "platform": "Twitch",
+          "language": "ja",
+          "category": "ゲーム",
+          "change": 8.1,
+          "topic": "耐久配信の切り抜き"
+        },
+        {
+          "name": "PixelHarbor（架空）",
+          "platform": "YouTube",
+          "language": "en",
+          "category": "ゲーム",
+          "change": 12.9,
+          "topic": "Hidden gems of the month"
+        },
+        {
+          "name": "NeonByte Mika（架空）",
+          "platform": "TikTok",
+          "language": "en",
+          "category": "ゲーム",
+          "change": 22.3,
+          "topic": "60-second demo reviews"
+        },
+        {
+          "name": "서울산책로그（架空）",
+          "platform": "Instagram",
+          "language": "ko",
+          "category": "おでかけ・旅行・グルメ",
+          "change": 11.5,
+          "topic": "冬のライトアップ巡り"
+        },
+        {
+          "name": "半夜游戏屋（架空）",
+          "platform": "YouTube",
+          "language": "zh",
+          "category": "ゲーム",
+          "change": 14,
+          "topic": "独立游戏试玩"
+        },
+        {
+          "name": "月詠みしずく（架空）",
+          "platform": "YouTube",
+          "language": "ja",
+          "category": "占い・スピリチュアル",
+          "change": 16.1,
+          "topic": "来年の運勢まとめ"
+        },
+        {
+          "name": "毎朝コスメ手帖（架空）",
+          "platform": "Instagram",
+          "language": "ja",
+          "category": "美容・ファッション・健康",
+          "change": 10.8,
+          "topic": "冬の乾燥対策"
+        },
+        {
+          "name": "夜更かしコント部（架空）",
+          "platform": "TikTok",
+          "language": "ja",
+          "category": "音楽・お笑い・エンタメ",
+          "change": 19.6,
+          "topic": "年末あるあるコント"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "items": [
+        {
+          "name": "東海ぶらり旅ノート（架空）",
+          "platform": "YouTube",
+          "language": "ja",
+          "category": "おでかけ・旅行・グルメ",
+          "change": 13.1,
+          "topic": "冬の温泉特集"
+        },
+        {
+          "name": "灯里インディー研究所（架空）",
+          "platform": "X",
+          "language": "ja",
+          "category": "ゲーム",
+          "change": 10.2,
+          "topic": "開発者インタビュー告知"
+        },
+        {
+          "name": "博多はしご飯（架空）",
+          "platform": "TikTok",
+          "language": "ja",
+          "category": "おでかけ・旅行・グルメ",
+          "change": 9.9,
+          "topic": "朝ラーメン企画"
+        },
+        {
+          "name": "NeonByte Mika（架空）",
+          "platform": "TikTok",
+          "language": "en",
+          "category": "ゲーム",
+          "change": 17.8,
+          "topic": "Cozy game picks"
+        },
+        {
+          "name": "半夜游戏屋（架空）",
+          "platform": "YouTube",
+          "language": "zh",
+          "category": "ゲーム",
+          "change": 7.4,
+          "topic": "新作发布会反应"
+        },
+        {
+          "name": "서울산책로그（架空）",
+          "platform": "Instagram",
+          "language": "ko",
+          "category": "おでかけ・旅行・グルメ",
+          "change": 6.8,
+          "topic": "カフェ通り紹介"
+        },
+        {
+          "name": "ガジェット開封室（架空）",
+          "platform": "YouTube",
+          "language": "ja",
+          "category": "学び・仕事・ガジェット",
+          "change": 8.9,
+          "topic": "年末の買い替え特集"
+        },
+        {
+          "name": "Astra Moon Notes（架空）",
+          "platform": "TikTok",
+          "language": "en",
+          "category": "占い・スピリチュアル",
+          "change": 12.4,
+          "topic": "Full moon rituals"
+        }
+      ]
+    }
+  ]
+}
