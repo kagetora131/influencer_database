@@ -1,0 +1,45 @@
+{
+  "note": "出典のある値は perRatingPoint と王様のブランチの rating だけ。ほかはすべてデモ用の仮定値。",
+  "perRatingPoint": {
+    "people": 400000,
+    "source": {
+      "title": "ねとらぼ（関東地区の個人視聴率1%は約40万人という推定）",
+      "url": "https://nlab.itmedia.co.jp/cont/articles/3278186/amp/",
+      "asOf": "2018年4月29日の記事"
+    }
+  },
+  "media": [
+    {
+      "id": "brunch",
+      "name": "王様のブランチ（TBS・土曜）",
+      "type": "tv",
+      "rating": 2.9,
+      "source": {
+        "title": "ビジネスジャーナル（5月22日放送の第1部、関東の個人視聴率2.9%。テレビ局関係者の話として掲載）",
+        "url": "https://biz-journal.jp/company/post_231809.html",
+        "asOf": "2021年6月12日の記事"
+      }
+    },
+    { "id": "morning", "name": "平日朝の情報番組（想定）", "type": "tv", "rating": 4 },
+    { "id": "evening", "name": "夕方ニュースの特集（想定）", "type": "tv", "rating": 5 },
+    { "id": "late", "name": "深夜のバラエティ（想定）", "type": "tv", "rating": 1.5 },
+    { "id": "web", "name": "ネットニュースの記事（想定）", "type": "web", "views": 200000 },
+    { "id": "sns", "name": "紹介する人本人のSNS投稿", "type": "sns" }
+  ],
+  "subjects": [
+    { "id": "facility", "name": "施設・お店", "people": "来る人", "priceLabel": "1人が使う金額（円）", "price": 5000, "interest": 5, "action": 5, "spill": 60 },
+    { "id": "product", "name": "商品・グルメ", "people": "買う人", "priceLabel": "商品の値段（円）", "price": 1500, "interest": 5, "action": 8, "spill": 20 },
+    { "id": "game", "name": "ゲーム", "people": "買う人", "priceLabel": "ゲームの価格（円）", "price": 3000, "interest": 3, "action": 5, "spill": 5 }
+  ],
+  "defaults": {
+    "cost": 1000000,
+    "snsReach": 20,
+    "announceReach": 10,
+    "adYen": { "tv": 3, "web": 2, "sns": 2 }
+  },
+  "scenarios": [
+    { "id": "low", "name": "低め", "factor": 0.5 },
+    { "id": "mid", "name": "標準", "factor": 1 },
+    { "id": "high", "name": "高め", "factor": 2 }
+  ]
+}

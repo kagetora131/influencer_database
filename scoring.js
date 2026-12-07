@@ -156,3 +156,34 @@ export function fitScore(person, criteria) {
   const score = Math.round((keys.reduce((sum, k) => sum + parts[k] * FIT_WEIGHTS[k], 0) / totalWeight) * 100);
   return { score, parts, diagnosis: d };
 }
+
+// ---- 経済効果の推測 -----------------------------------------------------
+
+/**
+ * 紹介が届く人数。media.type は tv / web / sns。
+ * followers が分からない人は null。sns はそのとき計算できないので null を返す。
+ */
+export function estimateReach({ type, rating, perPoint, views, followers, botScore, discountBots, announce, snsReach, announceReach }) {
+  const fans = followers ? followers * (discountBots ? 1 - botScore / 100 : 1) : null;
+  if (type === "sns") return fans === null ? null : fans * (snsReach / 100);
+  const base = type === "tv" ? rating * perPoint : views;
+  // 番組とSNSの両方で見た人の重なりは引いていない
+  return base + (announce && fans !== null ? fans * (announceReach / 100) : 0);
+}
+
+/** factor は「興味を持つ割合」を何倍にするか（低め 0.5・標準 1・高め 2） */
+export function estimateEffect({ reach, interest, action, price, spill, adYen, cost }, factor = 1) {
+  const interested = reach * clamp((interest / 100) * factor);
+  const people = interested * clamp(action / 100);
+  const sales = people * price;
+  return {
+    reach,
+    interested,
+    people,
+    sales,
+    total: sales * (1 + spill / 100),
+    adValue: reach * adYen,
+    // 売上が費用の何倍か（利益ではない）
+    perCost: cost > 0 ? sales / cost : null,
+  };
+}

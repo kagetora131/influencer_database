@@ -1,22 +1,4 @@
 {
-  "reportedCase": {
-    "title": "『アサシン クリード シャドウズ』紹介トレーラーのコメント欄（2024年9月の報道）",
-    "summary": [
-      "2024年9月、同作の紹介トレーラーのコメント欄に、よく似た称賛コメントが比較的新しいアカウントから投稿され、多くの高評価が付いていると指摘されました。",
-      "報じられた特徴: 「名前＋名字＋4桁の数字」のアカウント名、似た雰囲気のプロフィール画像、自己紹介が空欄。",
-      "bot であること、Ubisoft が関与したことは証明されていません。コメントはその後見えなくなりましたが、誰が削除したかは分かっていません。"
-    ],
-    "sources": [
-      {
-        "title": "MP1st（2024年9月15日）",
-        "url": "https://mp1st.com/news/report-ubisoft-allegedly-using-bots-to-promote-assassins-creed-shadows"
-      },
-      {
-        "title": "MeinMMO（2024年9月16日、ドイツ語）",
-        "url": "https://mein-mmo.de/en/did-ubisoft-pay-for-this-users-find-strange-comments-under-the-new-trailer-of-assassins-creed-shadows,1176305"
-      }
-    ]
-  },
   "datasets": [
     {
       "id": "suspicious",
@@ -386,6 +368,47 @@
           "postedAt": "2026-11-21T03:27Z",
           "accountCreatedAt": "2024-08-25",
           "likes": 583
+        }
+      ]
+    }
+  ],
+  "reportedCases": [
+    {
+      "type": "報道（疑いの指摘。証明はされていない）",
+      "title": "『アサシン クリード シャドウズ』紹介トレーラーのコメント欄（2024年9月の報道）",
+      "summary": [
+        "2024年9月、同作の紹介トレーラーのコメント欄に、よく似た称賛コメントが比較的新しいアカウントから投稿され、多くの高評価が付いていると指摘されました。",
+        "報じられた特徴: 「名前＋名字＋4桁の数字」のアカウント名、似た雰囲気のプロフィール画像、自己紹介が空欄。",
+        "bot であること、Ubisoft が関与したことは証明されていません。コメントはその後見えなくなりましたが、誰が削除したかは分かっていません。"
+      ],
+      "sources": [
+        {
+          "title": "MP1st（2024年9月15日）",
+          "url": "https://mp1st.com/news/report-ubisoft-allegedly-using-bots-to-promote-assassins-creed-shadows"
+        },
+        {
+          "title": "MeinMMO（2024年9月16日、ドイツ語）",
+          "url": "https://mein-mmo.de/en/did-ubisoft-pay-for-this-users-find-strange-comments-under-the-new-trailer-of-assassins-creed-shadows,1176305"
+        }
+      ]
+    },
+    {
+      "type": "行政処分（消費者庁の措置命令）",
+      "title": "ロート製薬のサプリメントの表示（2025年3月25日）",
+      "summary": [
+        "同社はモニター募集サイトを通じて、第三者に商品を無償で提供し、会社の方針に沿った Instagram への投稿などを依頼しました。",
+        "その投稿の画像部分を抜き出して、2024年6月4日〜7月29日に自社のウェブサイトに載せました。会社が依頼した投稿であることを明らかにしていませんでした。",
+        "消費者庁は、会社の広告だと見分けにくい表示（景品表示法のステルスマーケティング規制の違反）と認め、一般消費者への周知、再発防止、今後同様の表示をしないことを命じました。"
+      ],
+      "takeaway": "この種類は、下の「似た文・新しいアカウント」の判定では見つかりません。起用するときは、依頼した投稿に「PR」などの表示があるか、転載する場所でも依頼したと分かるかを確かめます。",
+      "sources": [
+        {
+          "title": "消費者庁の公表ページ（2025年3月25日）",
+          "url": "https://www.caa.go.jp/notice/entry/041488/"
+        },
+        {
+          "title": "公表資料（PDF）",
+          "url": "https://www.caa.go.jp/notice/assets/representation_250325_01.pdf"
         }
       ]
     }

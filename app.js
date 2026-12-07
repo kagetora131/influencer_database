@@ -1,6 +1,6 @@
 // 画面の組み立てと操作。計算は scoring.js に置く。
 import {
-  diagnoseFollowers, diagnoseComments, fitScore,
+  diagnoseFollowers, diagnoseComments, fitScore, estimateReach, estimateEffect,
   COMMENT_SIGNALS, COMMENT_FLAG_SCORE, FIT_WEIGHTS,
 } from "./scoring.js";
 
@@ -68,6 +68,7 @@ const state = {
   dataset: "suspicious",
   onlyFlagged: false,
   trend: { date: "", platform: "", language: "" },
+  effect: { subject: "facility", media: "brunch", person: "", announce: true, discount: true, values: {} },
 };
 let data;
 
@@ -313,7 +314,7 @@ function renderBot() {
   const followers = data.influencers
     .map((p) => ({ p, d: diagnoseFollowers(p.signals) }))
     .sort((a, b) => b.d.score - a.d.score);
-  const { reportedCase, datasets } = data.cases;
+  const { reportedCases, datasets } = data.cases;
   const set = datasets.find((s) => s.id === state.dataset);
   const r = diagnoseComments(set.comments);
   const shown = state.onlyFlagged ? r.results.filter((c) => c.flagged) : r.results;
@@ -331,15 +332,17 @@ function renderBot() {
     </table></div>
 
     <h2>b) 広告・コメント欄診断</h2>
-    <article class="card">
-      <h3>実際に報道された事例 ${BADGE.real}</h3>
-      <p><strong>${esc(reportedCase.title)}</strong></p>
-      <ul>${reportedCase.summary.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>
-      <p class="muted">出典: ${reportedCase.sources.map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a>`).join("／")}</p>
-    </article>
+    <h3>実際の事例 ${BADGE.real}</h3>
+    <div class="cases">${reportedCases.map((c) => `<article class="card">
+      <span class="tag">${esc(c.type)}</span>
+      <p><strong>${esc(c.title)}</strong></p>
+      <ul>${c.summary.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>
+      ${c.takeaway ? `<p class="notice">本アプリの見方: ${esc(c.takeaway)}</p>` : ""}
+      <p class="muted">出典: ${c.sources.map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a>`).join("／")}</p>
+    </article>`).join("")}</div>
 
     <h3>検知ロジックのデモ ${BADGE.syn}</h3>
-    <p class="notice">下のコメントは、すべてデモ用の合成データです。上の事例の実際のコメントではありません。</p>
+    <p class="notice">下のコメントは、すべてデモ用の合成データです。1つめの事例で報じられた特徴をまねたもので、実際のコメントではありません。</p>
     <div class="row">
       ${datasets.map((s) => `<button type="button" class="chip" data-dataset="${s.id}" aria-pressed="${s.id === set.id}">${esc(s.title)}</button>`).join("")}
       <label class="check"><input type="checkbox" id="only-flagged"${state.onlyFlagged ? " checked" : ""}> 疑いのあるコメントだけ表示</label>
@@ -394,9 +397,156 @@ function renderTrend() {
     </li>`).join("")}</ol>`}`;
 }
 
+// ---- 経済効果の推測 -----------------------------------------------------
+
+const yen = (n) => (n >= 1e8 ? `${(n / 1e8).toLocaleString("ja-JP", { maximumFractionDigits: 1 })}億円` : `${fmt(Math.round(n / 1e3) * 1e3)}円`);
+const headcount = (n) => `${fmt(n >= 10_000 ? Math.round(n / 1000) * 1000 : Math.round(n))}人`;
+const times = (n) => (n === null ? "—" : `${n.toLocaleString("ja-JP", { maximumFractionDigits: 1 })}倍`);
+// 紹介する人のフォロワー数は、重なりを避けて一番多い媒体の数を使う
+const followersOf = (p) => (p ? Math.max(0, ...p.platforms.map((pl) => pl.followers ?? 0)) || null : null);
+const currentSubject = () => data.media.subjects.find((s) => s.id === state.effect.subject);
+
+function initEffectValues() {
+  const { defaults, perRatingPoint, media } = data.media;
+  state.effect.values = {
+    cost: defaults.cost, snsReach: defaults.snsReach, announceReach: defaults.announceReach,
+    adTv: defaults.adYen.tv, adWeb: defaults.adYen.web, adSns: defaults.adYen.sns,
+    perPoint: perRatingPoint.people,
+    ...Object.fromEntries(media.filter((m) => m.type === "tv").map((m) => [`rating-${m.id}`, m.rating])),
+    views: media.find((m) => m.type === "web").views,
+  };
+  applySubjectDefaults();
+}
+function applySubjectDefaults() {
+  const { price, interest, action, spill } = currentSubject();
+  Object.assign(state.effect.values, { price, interest, action, spill });
+}
+
+function effectFor(media) {
+  const e = state.effect;
+  const v = e.values;
+  const person = personById(e.person);
+  const reach = estimateReach({
+    type: media.type, rating: v[`rating-${media.id}`], perPoint: v.perPoint, views: v.views,
+    followers: followersOf(person), botScore: person ? diagnoseFollowers(person.signals).score : 0,
+    discountBots: e.discount, announce: e.announce, snsReach: v.snsReach, announceReach: v.announceReach,
+  });
+  if (reach === null) return null;
+  const input = {
+    reach, interest: v.interest, action: v.action, price: v.price, spill: v.spill, cost: v.cost,
+    adYen: v[{ tv: "adTv", web: "adWeb", sns: "adSns" }[media.type]],
+  };
+  return Object.fromEntries(data.media.scenarios.map((s) => [s.id, estimateEffect(input, s.factor)]));
+}
+
+const numberField = (key, label, step = 1) =>
+  `<label>${label}<input type="number" id="e-${key}" data-value-key="${key}" min="0" step="${step}" value="${state.effect.values[key]}"></label>`;
+
+function renderEffect() {
+  const e = state.effect;
+  const subject = currentSubject();
+  const media = data.media.media.find((m) => m.id === e.media);
+  const { perRatingPoint } = data.media;
+  const brunch = data.media.media.find((m) => m.id === "brunch");
+  const link = (s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a>（${esc(s.asOf)}）`;
+
+  $("#tab-effect").innerHTML = `
+    <h2>経済効果の推測 ${BADGE.est}</h2>
+    <p class="notice">仮の割合を掛け合わせた試算です。実績にもとづく予測ではありません。数字は前提を変えると大きく動きます。</p>
+    <div class="card">
+      <fieldset class="first"><legend>紹介されるもの</legend>${data.media.subjects.map((s) =>
+        `<button type="button" class="chip" data-subject="${s.id}" aria-pressed="${s.id === e.subject}">${esc(s.name)}</button>`).join("")}</fieldset>
+      <div class="row">
+        <label>紹介される場<select id="e-media">${data.media.media.map((m) => `<option value="${m.id}"${m.id === e.media ? " selected" : ""}>${esc(m.name)}</option>`).join("")}</select></label>
+        <label>紹介する人<select id="e-person">${options(data.influencers.map((p) => p.id), e.person, "指定しない", (id) => personById(id).name)}</select></label>
+        ${numberField("price", subject.priceLabel, 100)}
+        ${numberField("cost", "かかる費用の合計（円）", 100000)}
+      </div>
+      <div class="row">
+        <label class="check"><input type="checkbox" id="e-announce"${e.announce ? " checked" : ""}> 紹介する人がSNSで告知する</label>
+        <label class="check"><input type="checkbox" id="e-discount"${e.discount ? " checked" : ""}> 疑いスコアの分だけフォロワーを割り引く（スコア30なら30%減）</label>
+      </div>
+      <details>
+        <summary>前提の値を変える</summary>
+        <div class="row">
+          ${numberField("interest", "届いた人のうち興味を持つ割合（%）", 0.5)}
+          ${numberField("action", `興味を持った人のうち${subject.people}の割合（%）`, 0.5)}
+          ${numberField("spill", "周りで使われるお金（売上に対して%）", 5)}
+          ${media.type === "tv" ? numberField(`rating-${media.id}`, "この番組の個人視聴率（%）", 0.1) + numberField("perPoint", "視聴率1%あたりの人数", 10000) : ""}
+          ${media.type === "web" ? numberField("views", "記事が読まれる数", 10000) : ""}
+          ${media.type === "sns" ? numberField("snsReach", "投稿がフォロワーに届く割合（%）", 1) : numberField("announceReach", "告知がフォロワーに届く割合（%）", 1)}
+          ${numberField({ tv: "adTv", web: "adWeb", sns: "adSns" }[media.type], "広告で1人に届ける費用（円）", 0.5)}
+        </div>
+        <button type="button" class="ghost" data-action="effect-reset">前提を初期値に戻す</button>
+      </details>
+    </div>
+    <div id="effect-results"></div>
+    <h3>初期値の出どころ</h3>
+    <ul class="muted">
+      <li>王様のブランチの視聴率 ${brunch.rating}%: ${link(brunch.source)}。1回分の古い値で、今の視聴率ではありません。関東だけの数字です。</li>
+      <li>視聴率1%あたり約${fmt(perRatingPoint.people)}人: ${link(perRatingPoint.source)}</li>
+      <li>ほかの値（興味を持つ割合、単価、広告の費用、「想定」の番組など）は、すべてデモ用の仮定です。</li>
+    </ul>
+    <p class="muted">番組で取り上げるかどうかは番組側が決めます。お金を払って紹介してもらう投稿には「PR」などの表示が必要です（景品表示法のステルスマーケティング規制）。</p>`;
+  renderEffectResults();
+}
+
+function renderEffectResults() {
+  const e = state.effect;
+  const subject = currentSubject();
+  const media = data.media.media.find((m) => m.id === e.media);
+  const person = personById(e.person);
+  const result = effectFor(media);
+  const all = data.media.media.map((m) => ({ m, r: effectFor(m) }));
+  const max = Math.max(1, ...all.map(({ r }) => r?.mid.sales ?? 0));
+  const missing = person && !followersOf(person);
+
+  const rows = [
+    ["紹介が届く人", (r) => headcount(r.reach)],
+    ["興味を持つ人", (r) => headcount(r.interested)],
+    [subject.people, (r) => headcount(r.people)],
+    ["売上", (r) => yen(r.sales)],
+    ["周りの消費も含めた効果（波及の目安）", (r) => yen(r.total)],
+    ["宣伝の価値（広告で届けた場合の費用）", (r) => yen(r.adValue)],
+    ["売上は費用の何倍か", (r) => times(r.perCost)],
+  ];
+  const tile = (title, key, format) => `<div class="tile"><span>${title}</span><strong>${format(result.mid[key])}</strong>
+    <span>${format(result.low[key])} 〜 ${format(result.high[key])}</span></div>`;
+
+  $("#effect-results").innerHTML = `
+    ${missing ? `<p class="notice">${esc(person.name)} はフォロワー数が未登録なので、SNSの分は計算に入りません。</p>` : ""}
+    ${!person && media.type === "sns" ? '<p class="notice">SNS投稿を計算するには、「紹介する人」を選んでください。</p>' : ""}
+    <h3>${esc(media.name)}で紹介された場合</h3>
+    ${result ? `
+    <div class="tiles">
+      ${tile("売上の見込み", "sales", yen)}
+      ${tile(subject.people, "people", headcount)}
+      ${tile("波及の目安", "total", yen)}
+      ${tile("宣伝の価値", "adValue", yen)}
+      ${tile("売上は費用の", "perCost", times)}
+    </div>
+    <p class="hint">大きい数字が標準、下が低め〜高め（興味を持つ割合を半分〜2倍にした場合）です。売上は利益ではありません。波及の目安は、産業連関表を使った本格的な経済波及効果ではありません。</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th></th>${data.media.scenarios.map((s) => `<th class="num">${s.name}</th>`).join("")}</tr></thead>
+      <tbody>${rows.map(([label, format]) => `<tr><th scope="row">${label}</th>${data.media.scenarios.map((s) => `<td class="num">${format(result[s.id])}</td>`).join("")}</tr>`).join("")}</tbody>
+    </table></div>` : '<p class="notice">この条件では計算できません。</p>'}
+    <h3>紹介される場の比較（標準）</h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th>場</th><th class="num">届く人</th><th class="num">${subject.people}</th><th>売上の見込み</th><th class="num">費用の何倍</th></tr></thead>
+      <tbody>${all.map(({ m, r }) => `<tr class="${m.id === e.media ? "selected" : ""}">
+        <td>${esc(m.name)}</td>
+        ${r ? `<td class="num">${headcount(r.mid.reach)}</td><td class="num">${headcount(r.mid.people)}</td>
+          <td><div class="bar-row sales"><span class="track"><span class="bar" style="width:${(r.mid.sales / max) * 100}%"></span></span><span class="num">${yen(r.mid.sales)}</span></div></td>
+          <td class="num">${times(r.mid.perCost)}</td>`
+        : '<td colspan="4" class="muted">紹介する人（フォロワー数が登録済み）を選ぶと計算します</td>'}
+      </tr>`).join("")}</tbody>
+    </table></div>
+    <p class="hint">比較は、どの場も同じ費用（${yen(e.values.cost)}）をかけた場合です。実際の費用は場によって大きく違います。</p>`;
+}
+
 // ---- 操作 ---------------------------------------------------------------
 
-const RENDER = { search: renderSearch, age: renderAge, bot: renderBot, trend: renderTrend };
+const RENDER = { search: renderSearch, age: renderAge, bot: renderBot, trend: renderTrend, effect: renderEffect };
 
 function showTab() {
   const tab = RENDER[location.hash.slice(1)] ? location.hash.slice(1) : "search";
@@ -409,7 +559,7 @@ function showTab() {
 document.addEventListener("click", (e) => {
   const el = e.target.closest("button");
   if (!el) return;
-  const { preset, chip, value, detail, list, lang, segment, view, sort, dataset, action } = el.dataset;
+  const { preset, chip, value, detail, list, lang, segment, view, sort, subject, dataset, action } = el.dataset;
   if (preset) {
     state.filters = { ...emptyFilters(), ...structuredClone(PRESETS[preset].state) };
     state.preset = preset;
@@ -456,6 +606,14 @@ document.addEventListener("click", (e) => {
   } else if (sort) {
     state.mapSort = sort;
     renderAge();
+  } else if (subject) {
+    state.effect.subject = subject;
+    applySubjectDefaults();
+    renderEffect();
+    $(`[data-subject="${subject}"]`).focus();
+  } else if (action === "effect-reset") {
+    initEffectValues();
+    renderEffect();
   } else if (dataset) {
     state.dataset = dataset;
     renderBot();
@@ -469,8 +627,14 @@ document.addEventListener("click", (e) => {
   }
 });
 
-// キーワードは入力のたびに結果だけを描き直す（入力欄のフォーカスを保つ）
+// キーワードと数値は入力のたびに結果だけを描き直す（入力欄のフォーカスを保つ）
 document.addEventListener("input", (e) => {
+  const { valueKey } = e.target.dataset;
+  if (valueKey) {
+    state.effect.values[valueKey] = Math.max(0, Number(e.target.value) || 0);
+    renderEffectResults();
+    return;
+  }
   if (e.target.id !== "f-keyword") return;
   state.filters.keyword = e.target.value;
   renderResults();
@@ -489,6 +653,13 @@ document.addEventListener("change", (e) => {
   } else if (id === "only-flagged") {
     state.onlyFlagged = checked;
     renderBot();
+  } else if (["e-media", "e-person", "e-announce", "e-discount"].includes(id)) {
+    const key = id.slice(2);
+    state.effect[key] = key === "announce" || key === "discount" ? checked : value;
+    const open = $("#tab-effect details").open;
+    renderEffect();
+    $("#tab-effect details").open = open;
+    $(`#${id}`).focus();
   } else if (id.startsWith("t-")) {
     state.trend[id.slice(2)] = value;
     renderTrend();
@@ -530,13 +701,13 @@ async function loadJson(path) {
 
 async function init() {
   try {
-    const [inf, trending, cases] = await Promise.all(
-      ["data/influencers.json", "data/trending.json", "data/ad-bot-cases.json"].map(loadJson),
+    const [inf, trending, cases, media] = await Promise.all(
+      ["data/influencers.json", "data/trending.json", "data/ad-bot-cases.json", "data/media.json"].map(loadJson),
     );
     for (const p of inf.influencers) {
       p.majors = Object.keys(inf.meta.genres).filter((m) => inf.meta.genres[m].some((c) => p.categories.includes(c)));
     }
-    data = { ...inf, trending, cases };
+    data = { ...inf, trending, cases, media };
   } catch (err) {
     const el = $("#load-error");
     el.hidden = false;
@@ -544,6 +715,7 @@ async function init() {
     return;
   }
   state.trend.date = data.trending.days[0].date;
+  initEffectValues();
   addEventListener("hashchange", showTab);
   showTab();
 }
