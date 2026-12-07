@@ -17,16 +17,18 @@
       <li><span class="badge syn">合成・仮定</span>デモ用に作った値。実測ではありません</li>
     </ul>
     <nav class="tabs" aria-label="画面の切り替え">
+      <a href="#project" data-tab="project">案件</a>
       <a href="#search" data-tab="search">検索・比較</a>
       <a href="#age" data-tab="age">視聴者層マップ</a>
-      <a href="#bot" data-tab="bot">bot・サクラ診断</a>
+      <a href="#bot" data-tab="bot">不自然な兆候チェック</a>
       <a href="#trend" data-tab="trend">日次トレンド</a>
-      <a href="#effect" data-tab="effect">経済効果の推測</a>
+      <a href="#effect" data-tab="effect">施策効果の試算</a>
     </nav>
   </header>
 
   <main>
     <p id="load-error" class="notice error" hidden></p>
+    <section id="tab-project" class="tab" hidden></section>
     <section id="tab-search" class="tab" hidden></section>
     <section id="tab-age" class="tab" hidden></section>
     <section id="tab-bot" class="tab" hidden></section>
@@ -34,6 +36,8 @@
     <section id="tab-effect" class="tab" hidden></section>
   </main>
 
+  <div id="report" hidden></div>
+  <div id="status" role="status"></div>
   <dialog id="detail" aria-labelledby="detail-title"></dialog>
   <div id="tooltip" role="tooltip" hidden></div>
 

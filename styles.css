@@ -147,6 +147,48 @@ tr.selected { background: color-mix(in srgb, var(--series) 10%, transparent); }
 
 #tooltip { position: fixed; z-index: 10; pointer-events: none; white-space: pre; background: var(--ink); color: var(--surface); border-radius: 6px; padding: 6px 10px; font-size: 12px; }
 
+/* ---- 案件と評価 ---- */
+input[type="text"], textarea { display: block; width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px; font: inherit; font-size: 14px; color: var(--ink); }
+textarea { resize: vertical; }
+label.grow { flex: 1 1 220px; }
+label.block { display: block; margin: 12px 0; }
+h4 { font-size: 13px; margin: 12px 0 4px; }
+.notice.next { border: 1px solid var(--series); font-weight: 600; }
+.project-form { margin-top: 12px; }
+.candidates { display: grid; gap: 12px; margin-top: 12px; }
+.candidate .name { font-size: 15px; margin: 0; }
+.axes { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin: 10px 0; }
+.axes > div { border: 1px solid var(--grid); border-radius: 8px; padding: 4px 10px; }
+.axes dt { font-size: 11px; color: var(--ink-2); }
+.axes dd { margin: 0; }
+.axes strong { font-size: 18px; margin-right: 4px; }
+.why, .notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 8px 16px; margin: 8px 0; }
+.why ul { margin: 0; padding-left: 18px; }
+ul.compact { margin: 0; padding-left: 18px; }
+.trust { margin: 6px 0; }
+.status { font-weight: 600; white-space: nowrap; }
+.status.drop { color: var(--ink-2); }
+.actions button { display: block; white-space: nowrap; margin-bottom: 4px; }
+.tile > strong.mid-size { font-size: 18px; }
+
+#status { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 9; width: max-content; max-width: calc(100vw - 24px); background: var(--ink); color: var(--surface); border-radius: 8px; padding: 8px 14px; }
+#status:empty { padding: 0; }
+
+/* ---- 印刷用の画面 ---- */
+body.report-open > .top, body.report-open > main { display: none; }
+#report { max-width: 820px; margin: 0 auto; padding: 16px; }
+#report table { margin: 8px 0; background: var(--surface); }
+#report th, #report td { border: 1px solid var(--grid); }
+#report tbody th { width: 120px; }
+.pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.report-candidate { break-inside: avoid; }
+
+@media print {
+  :root { color-scheme: light; --page: #fff; --surface: #fff; --ink: #191919; --ink-2: #555; --grid: #ccc; --border: #ccc; --real: #006c10; --est: #5a3fcb; --syn: #9a4a00; }
+  #report .toolbar, #status { display: none; }
+  #report { max-width: none; padding: 0; }
+}
+
 @media (max-width: 640px) {
   .trend li { grid-template-columns: 1fr; gap: 6px; }
 }

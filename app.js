@@ -3,23 +3,13 @@ import {
   diagnoseFollowers, diagnoseComments, fitScore, estimateReach, estimateEffect,
   COMMENT_SIGNALS, COMMENT_FLAG_SCORE, FIT_WEIGHTS,
 } from "./scoring.js";
+import { $, esc, fmt, BADGE, scoreBadge, meter, options, unique, kindTag, axesList, reasonColumns, trustLine } from "./ui.js";
+import {
+  ageLabel, axesFor, dataTrust, reasonsFor, followerSigns, salesDrivers,
+  FOLLOWER_UNKNOWNS, FOLLOWER_CHECKS, COMMENT_UNKNOWNS,
+} from "./evaluate.js";
+import { createProjectView } from "./project.js";
 
-const $ = (sel, root = document) => root.querySelector(sel);
-const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const fmt = (n) => (n >= 10_000 ? `${(n / 10_000).toLocaleString("ja-JP", { maximumFractionDigits: 1 })}万` : n.toLocaleString("ja-JP"));
-
-const BADGE = {
-  real: '<span class="badge real">実データ</span>',
-  est: '<span class="badge est">独自推定</span>',
-  syn: '<span class="badge syn">合成</span>',
-  assumed: '<span class="badge syn">仮定</span>',
-};
-const LEVEL = {
-  low: { icon: "✓", label: "低" },
-  mid: { icon: "▲", label: "中" },
-  high: { icon: "！", label: "高（要注意）" },
-};
-const ageLabel = (a) => (a.endsWith("+") ? `${a.slice(0, -1)}歳以上` : `${a}歳`);
 const LANG = { ja: "日本語", en: "英語", ko: "韓国語", zh: "中国語" };
 const FIT_LABEL = { genre: "ジャンル", audience: "視聴者層", region: "地域", engagement: "反応率", quality: "実在性" };
 const MAX_COMPARE = 4;
@@ -71,17 +61,10 @@ const state = {
   effect: { subject: "facility", media: "brunch", person: "", announce: true, discount: true, values: {} },
 };
 let data;
+let project; // 「案件」画面（project.js）
 
-const scoreBadge = (d) =>
-  `<span class="level ${d.level}"><span aria-hidden="true">${LEVEL[d.level].icon}</span> ${LEVEL[d.level].label}</span>`;
-const meter = (score, level) =>
-  `<span class="meter" aria-hidden="true"><span class="fill ${level}" style="width:${Math.max(score, 2)}%"></span></span>`;
-const options = (values, selected, all, label = (v) => v) =>
-  `<option value="">${all}</option>` +
-  values.map((v) => `<option value="${esc(v)}"${v === selected ? " selected" : ""}>${esc(label(v))}</option>`).join("");
-const unique = (arr) => [...new Set(arr)];
 const personById = (id) => data.influencers.find((p) => p.id === id);
-const kindTag = (p) => (p.kind === "real" ? '<span class="tag">実在の公人</span>' : '<span class="tag">架空</span>');
+const bullets = (items) => `<ul>${items.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`;
 // 実在の人でも、出典のある人数が 1 つも無ければ「実データ」と付けない
 const sourceBadge = (p) => (p.kind !== "real" ? BADGE.syn : p.platforms.some((pl) => pl.followers) ? BADGE.real : "");
 const followerLines = (p) =>
@@ -141,7 +124,7 @@ function renderSearch() {
         <label>呼びたい地域<select id="f-region">${options(unique(all.flatMap((p) => p.regions).concat("東海")).filter((r) => r !== "全国"), f.region, "指定なし")}</select></label>
       </div>
       <div class="row between">
-        <label class="check"><input type="checkbox" id="f-exclude"${f.excludeHigh ? " checked" : ""}> bot・サクラの疑いが「高」の人を除く</label>
+        <label class="check"><input type="checkbox" id="f-exclude"${f.excludeHigh ? " checked" : ""}> 要確認の兆候が多い人を除く（独自推定）</label>
         <button type="button" class="ghost" data-action="reset">条件をクリア</button>
       </div>
     </div>
@@ -163,10 +146,11 @@ function renderResults() {
     <h2>候補 <span class="count">${rows.length}件</span></h2>
     ${hasCriteria(state.filters) ? "" :
       '<p class="notice">分野・視聴者層・地域が未指定なので、適合度は反応率と実在性だけの点です。上の用途の例か、条件を選んでください。</p>'}
-    <p class="hint">適合度の高い順。適合度と疑いスコアは${BADGE.est}です。${data.influencers.some((p) => p.kind === "real") ? `実在の公人の反応率などは全員同じ${BADGE.assumed}なので、順位は実際の評価ではありません。` : ""}</p>
+    <p class="hint">「案件に追加」の追加先: ${project.currentName() ? `<a href="#project">${esc(project.currentName())}</a>` : "押すと新しい案件を作ります。"}</p>
+    <p class="hint">適合度の高い順。適合度と兆候のスコアは${BADGE.est}（デモ用）です。名前を押すと根拠が出ます。${data.influencers.some((p) => p.kind === "real") ? `実在の公人の反応率などは全員同じ${BADGE.assumed}なので、順位は実際の評価ではありません。` : ""}</p>
     ${rows.length === 0 ? '<p class="notice">条件に当てはまる人がいません。分野や媒体の条件を減らしてください。</p>' : `
     <div class="table-wrap"><table>
-      <thead><tr><th>名前</th><th>フォロワー</th><th class="num">適合度</th><th>bot・サクラの疑い</th><th>比較</th></tr></thead>
+      <thead><tr><th>名前</th><th>フォロワー</th><th class="num">適合度</th><th>不自然な兆候</th><th>比較・案件</th></tr></thead>
       <tbody>${rows.map(({ p, fit }) => `
         <tr>
           <td>
@@ -177,10 +161,12 @@ function renderResults() {
           <td class="num">
             <strong class="big">${fit.score}</strong>
             <div class="muted nowrap" tabindex="0" data-tip="${esc(Object.entries(fit.parts).map(([k, v]) => `${FIT_LABEL[k]} ${Math.round(v * 100)}（重み${FIT_WEIGHTS[k]}）`).join("\n"))}">内訳</div>
+            <div class="muted nowrap">信頼度: ${dataTrust(p).label}</div>
           </td>
           <td>${scoreBadge(fit.diagnosis)} <span class="muted">${fit.diagnosis.score}/100</span>${meter(fit.diagnosis.score, fit.diagnosis.level)}</td>
-          <td><button type="button" class="ghost" data-list="${p.id}" aria-pressed="${state.list.includes(p.id)}"
-            ${!state.list.includes(p.id) && state.list.length >= MAX_COMPARE ? "disabled" : ""}>${state.list.includes(p.id) ? "追加済み" : "追加"}</button></td>
+          <td class="actions"><button type="button" class="ghost" data-list="${p.id}" aria-pressed="${state.list.includes(p.id)}"
+            ${!state.list.includes(p.id) && state.list.length >= MAX_COMPARE ? "disabled" : ""}>${state.list.includes(p.id) ? "比較中" : "比較に追加"}</button>
+            <button type="button" class="ghost" data-add="${p.id}"${project.has(p.id) ? " disabled" : ""}>${project.has(p.id) ? "案件の候補" : "案件に追加"}</button></td>
         </tr>`).join("")}
       </tbody>
     </table></div>`}`;
@@ -189,23 +175,31 @@ function renderResults() {
 function renderCompare() {
   const people = state.list.map(personById);
   if (!people.length) {
-    $("#compare").innerHTML = `<h2>比較リスト</h2><p class="hint">表の「追加」で、最大${MAX_COMPARE}人まで並べて比べられます。</p>`;
+    $("#compare").innerHTML = `<h2>比較リスト</h2><p class="hint">表の「比較に追加」で、最大${MAX_COMPARE}人まで並べて比べられます。</p>`;
     return;
   }
   const fits = people.map((p) => fitScore(p, state.filters));
   const mark = (p) => (p.kind === "real" ? BADGE.assumed : BADGE.syn);
   const row = (label, cells) => `<tr><th scope="row">${label}</th>${cells.map((c) => `<td>${c}</td>`).join("")}</tr>`;
   const top = (estimate) => Object.entries(estimate).sort((a, b) => b[1] - a[1])[0];
+  const axes = people.map((p) => axesFor(p, state.filters));
+  const reasons = people.map((p) => reasonsFor(p, state.filters, data.meta));
+  const list = (items) => `<ul class="compact">${items.map((r) => `<li>${esc(r.text)}</li>`).join("") || "<li>なし</li>"}</ul>`;
 
   $("#compare").innerHTML = `
     <h2>比較リスト <span class="count">${people.length}人</span></h2>
+    <button type="button" class="ghost" data-action="add-compared">この比較リストを案件の候補に入れる</button>
     <div class="table-wrap"><table class="compare">
       <thead><tr><th></th>${people.map((p) => `<th><button type="button" class="link" data-detail="${p.id}">${esc(p.name)}</button>
         <button type="button" class="ghost small" data-list="${p.id}">外す</button></th>`).join("")}</tr></thead>
       <tbody>
         ${row("フォロワー", people.map(followerLines))}
         ${row(`適合度 ${BADGE.est}`, fits.map((f) => `<strong class="big">${f.score}</strong>`))}
-        ${row(`bot・サクラの疑い ${BADGE.est}`, fits.map((f) => `${scoreBadge(f.diagnosis)} <span class="muted">${f.diagnosis.score}/100</span>`))}
+        ${axes[0].slice(1).map((a, i) => row(`評価: ${a.label}`, axes.map((x) => (x[i + 1].value === null ? '<span class="muted">指定なし</span>' : `${x[i + 1].value} ${BADGE[x[i + 1].tag]}`)))).join("")}
+        ${row("データ信頼度", people.map((p) => `<strong>${dataTrust(p).label}</strong>`))}
+        ${row("推奨理由になりそうな点", reasons.map((r) => list(r.pros)))}
+        ${row("懸念点・未確認", reasons.map((r) => list(r.cons)))}
+        ${row(`不自然な兆候 ${BADGE.est}`, fits.map((f) => `${scoreBadge(f.diagnosis)} <span class="muted">${f.diagnosis.score}/100</span>`))}
         ${row("反応率", people.map((p) => `${p.signals.engagementRate}% ${mark(p)}`))}
         ${row(`最も多い年齢層 ${BADGE.est}`, people.map((p) => `${ageLabel(top(p.ageEstimate)[0])}（${top(p.ageEstimate)[1]}%）`))}
         ${row(`男女の割合 ${BADGE.est}`, people.map((p) => `女性${p.genderEstimate.female}%／男性${p.genderEstimate.male}%`))}
@@ -245,6 +239,9 @@ function openDetail(id) {
   const p = personById(id);
   const d = diagnoseFollowers(p.signals);
   const isReal = p.kind === "real";
+  const fromProject = currentTab() === "project";
+  const criteria = fromProject ? project.currentTarget() : state.filters;
+  const { judgeable, signs } = followerSigns(p, d);
   const dialog = $("#detail");
   dialog.innerHTML = `
     <div class="dialog-head">
@@ -252,6 +249,13 @@ function openDetail(id) {
       <button type="button" class="ghost" data-action="close">閉じる</button>
     </div>
     <p>${esc(p.description)}</p>
+    <button type="button" class="ghost" data-add="${p.id}"${project.has(p.id) ? " disabled" : ""}>${project.has(p.id) ? "案件の候補です" : "案件に追加"}</button>
+
+    <h3>起用の評価 ${BADGE.est}</h3>
+    <p class="muted">条件: ${fromProject ? "開いている案件のターゲット" : "検索画面の条件"}。指定していない軸は「指定なし」です。</p>
+    ${axesList(axesFor(p, criteria))}
+    ${trustLine(dataTrust(p))}
+    ${reasonColumns(reasonsFor(p, criteria, data.meta))}
 
     <h3>公開情報 ${sourceBadge(p)}</h3>
     <ul>${p.platforms.map((pl) => `<li>${esc(pl.name)}: ${esc(pl.display ?? `${fmt(pl.followers)}人`)}</li>`).join("")}
@@ -268,14 +272,22 @@ function openDetail(id) {
     <h3>暮らし方 ${BADGE.est}</h3>
     ${shareBars(Object.entries(data.meta.lifeStages).map(([k, label]) => [label, p.lifeEstimate[k]]))}
 
-    <h3>フォロワー品質診断 ${BADGE.est}</h3>
-    <p>独自スコア: <strong class="big">${d.score}</strong>/100　疑いは${scoreBadge(d)}と推定されます。</p>
+    <h3>フォロワー品質の確認 ${BADGE.est}</h3>
+    <p>独自スコア: <strong class="big">${d.score}</strong>/100　${scoreBadge(d)}と推定されます（デモ用。最終判断には追加の確認が必要です）。</p>
     ${isReal ? `<p class="notice">この診断の入力値（反応率・伸び方など）は実測ではなく、実在の人に同じ値を置いた${BADGE.assumed}です。このアカウントの実際の評価ではありません。</p>`
       : `<p class="muted">入力値はすべて${BADGE.syn}です。</p>`}
+    <h4>検出された兆候と根拠</h4>
+    ${!judgeable ? "<p>入力値が仮定なので、このアカウントの兆候は判断できません。</p>"
+      : signs.length ? bullets(signs.map((f) => `${f.label}: ${f.value}`))
+      : `<p>大きな兆候はありません。${d.level === "low" ? "" : "小さな加点が重なっています。"}</p>`}
     <div class="table-wrap"><table>
       <thead><tr><th>見るところ</th><th>入力値</th><th class="num">加点</th></tr></thead>
       <tbody>${d.factors.map((f) => `<tr><td>${f.label}</td><td>${esc(f.value)}</td><td class="num">${Math.round(f.points)} / ${f.weight}</td></tr>`).join("")}</tbody>
     </table></div>
+    <h4>判断できない点</h4>
+    ${bullets(FOLLOWER_UNKNOWNS)}
+    <h4>人による確認が必要です</h4>
+    ${bullets(FOLLOWER_CHECKS)}
     ${isReal ? "" : `<h3>フォロワー数の推移 ${BADGE.syn}</h3>${historyChart(p.signals.followerHistory)}`}`;
   dialog.showModal();
   dialog.scrollTop = 0;
@@ -308,7 +320,7 @@ function renderAge() {
     </table></div>`;
 }
 
-// ---- bot・サクラ診断 ----------------------------------------------------
+// ---- 不自然な兆候チェック -----------------------------------------------
 
 function renderBot() {
   const followers = data.influencers
@@ -320,18 +332,27 @@ function renderBot() {
   const shown = state.onlyFlagged ? r.results.filter((c) => c.flagged) : r.results;
 
   $("#tab-bot").innerHTML = `
-    <h2>a) フォロワー品質診断 ${BADGE.est}</h2>
-    <p class="hint">反応の少なさ(35)・フォロワーの急増(30)・定型コメント(20)・コメントの少なさ(15)を足した独自スコアです。名前を押すと内訳が出ます。要注意の例はすべて架空アカウントです。</p>
+    <p class="notice">ここで分かるのは「確認が要る兆候」だけです。bot やサクラだと判定するものではありません。独自推定（デモ用）なので、最終判断には人による追加の確認が必要です。</p>
+    <h2>a) フォロワー品質の確認 ${BADGE.est}</h2>
+    <p class="hint">反応の少なさ(35)・フォロワーの急増(30)・定型コメント(20)・コメントの少なさ(15)を足した独自スコアです。名前を押すと内訳が出ます。兆候が多い例はすべて架空アカウントです。</p>
     <div class="table-wrap"><table>
-      <thead><tr><th>名前</th><th class="num">独自スコア</th><th>疑いの推定</th></tr></thead>
-      <tbody>${followers.map(({ p, d }) => `<tr>
+      <thead><tr><th>名前</th><th class="num">独自スコア</th><th>兆候の推定</th><th>検出された兆候と根拠</th></tr></thead>
+      <tbody>${followers.map(({ p, d }) => {
+        const { judgeable, signs } = followerSigns(p, d);
+        return `<tr>
         <td><button type="button" class="link" data-detail="${p.id}">${esc(p.name)}</button> ${kindTag(p)} ${p.kind === "real" ? `入力は${BADGE.assumed}` : ""}</td>
         <td class="num">${d.score}</td>
         <td>${scoreBadge(d)}${meter(d.score, d.level)}</td>
-      </tr>`).join("")}</tbody>
+        <td class="muted">${!judgeable ? "判断できない（入力が仮定）" : signs.map((f) => `${esc(f.label)}: ${esc(f.value)} ${BADGE.syn}`).join("<br>") || "大きな兆候なし"}</td>
+      </tr>`;
+      }).join("")}</tbody>
     </table></div>
+    <div class="why">
+      <div><h4>判断できない点</h4>${bullets(FOLLOWER_UNKNOWNS)}</div>
+      <div><h4>人による確認が必要です</h4>${bullets(FOLLOWER_CHECKS)}</div>
+    </div>
 
-    <h2>b) 広告・コメント欄診断</h2>
+    <h2>b) 広告・コメント欄の確認</h2>
     <h3>実際の事例 ${BADGE.real}</h3>
     <div class="cases">${reportedCases.map((c) => `<article class="card">
       <span class="tag">${esc(c.type)}</span>
@@ -345,26 +366,30 @@ function renderBot() {
     <p class="notice">下のコメントは、すべてデモ用の合成データです。1つめの事例で報じられた特徴をまねたもので、実際のコメントではありません。</p>
     <div class="row">
       ${datasets.map((s) => `<button type="button" class="chip" data-dataset="${s.id}" aria-pressed="${s.id === set.id}">${esc(s.title)}</button>`).join("")}
-      <label class="check"><input type="checkbox" id="only-flagged"${state.onlyFlagged ? " checked" : ""}> 疑いのあるコメントだけ表示</label>
+      <label class="check"><input type="checkbox" id="only-flagged"${state.onlyFlagged ? " checked" : ""}> 要確認のコメントだけ表示</label>
     </div>
     <p class="muted">${esc(set.video)}</p>
     <div class="tiles">
-      <div class="tile"><span>疑いのあるコメント ${BADGE.est}</span><strong>${Math.round(r.ratio * 100)}%</strong><span>${r.flagged} / ${r.total}件</span></div>
-      <div class="tile"><span>このコメント欄の疑い</span><strong>${scoreBadge(r)}</strong><span>30%以上で高、10%以上で中</span></div>
+      <div class="tile"><span>要確認のコメント ${BADGE.est}</span><strong>${Math.round(r.ratio * 100)}%</strong><span>${r.flagged} / ${r.total}件</span></div>
+      <div class="tile"><span>このコメント欄の兆候</span><strong class="mid-size">${scoreBadge(r)}</strong><span>要確認が30%以上で「多い」、10%以上で「あり」</span></div>
+    </div>
+    <div class="why">
+      <div><h4>判断できない点</h4>${bullets(COMMENT_UNKNOWNS)}</div>
+      <div><h4>人による確認が必要です</h4>${bullets(["下の表の該当コメントを担当者が読む", "投稿の時期に、告知やキャンペーンがあったかを確かめる", "不審な点が残る場合は、運営会社や専門の調査に相談する"])}</div>
     </div>
     <div class="table-wrap"><table>
       <thead><tr><th>見るところ</th><th>条件</th><th class="num">点</th><th class="num">該当</th></tr></thead>
       <tbody>${COMMENT_SIGNALS.map((s) => `<tr><td>${s.label}</td><td>${s.rule}</td><td class="num">${s.weight}</td><td class="num">${r.signalCounts[s.key]}件</td></tr>`).join("")}</tbody>
     </table></div>
-    <p class="hint">1件の合計が${COMMENT_FLAG_SCORE}点以上で「疑い」にします。1つの特徴だけでは疑いにしません。</p>
+    <p class="hint">1件の合計が${COMMENT_FLAG_SCORE}点以上で「要確認」にします。1つの特徴だけでは要確認にしません。</p>
     <div class="table-wrap"><table>
       <thead><tr><th>アカウント／投稿</th><th>コメント</th><th>当てはまった特徴</th><th class="num">点</th></tr></thead>
       <tbody>${shown.map((c) => `<tr class="${c.flagged ? "flagged" : ""}">
         <td>${esc(c.user)}<div class="muted">投稿 ${esc(c.postedAt.slice(5, 16).replace("T", " "))}／作成 ${esc(c.accountCreatedAt)}</div></td>
         <td>${esc(c.text)}</td>
         <td>${COMMENT_SIGNALS.filter((s) => c.hits[s.key]).map((s) => `<span class="tag">${s.label}</span>`).join(" ") || '<span class="muted">なし</span>'}</td>
-        <td class="num">${c.flagged ? '<span aria-label="疑い">！</span> ' : ""}${c.score}</td>
-      </tr>`).join("") || '<tr><td colspan="4">疑いのあるコメントはありません。</td></tr>'}</tbody>
+        <td class="num">${c.flagged ? '<span aria-label="要確認">！</span> ' : ""}${c.score}</td>
+      </tr>`).join("") || '<tr><td colspan="4">要確認のコメントはありません。</td></tr>'}</tbody>
     </table></div>`;
 }
 
@@ -397,7 +422,7 @@ function renderTrend() {
     </li>`).join("")}</ol>`}`;
 }
 
-// ---- 経済効果の推測 -----------------------------------------------------
+// ---- 施策効果の試算 -----------------------------------------------------
 
 const yen = (n) => (n >= 1e8 ? `${(n / 1e8).toLocaleString("ja-JP", { maximumFractionDigits: 1 })}億円` : `${fmt(Math.round(n / 1e3) * 1e3)}円`);
 const headcount = (n) => `${fmt(n >= 10_000 ? Math.round(n / 1000) * 1000 : Math.round(n))}人`;
@@ -422,21 +447,68 @@ function applySubjectDefaults() {
   Object.assign(state.effect.values, { price, interest, action, spill });
 }
 
-function effectFor(media) {
+function reachInputFor(media) {
   const e = state.effect;
   const v = e.values;
   const person = personById(e.person);
-  const reach = estimateReach({
+  return {
     type: media.type, rating: v[`rating-${media.id}`], perPoint: v.perPoint, views: v.views,
     followers: followersOf(person), botScore: person ? diagnoseFollowers(person.signals).score : 0,
     discountBots: e.discount, announce: e.announce, snsReach: v.snsReach, announceReach: v.announceReach,
-  });
-  if (reach === null) return null;
-  const input = {
-    reach, interest: v.interest, action: v.action, price: v.price, spill: v.spill, cost: v.cost,
+  };
+}
+function effectInputFor(media) {
+  const v = state.effect.values;
+  return {
+    interest: v.interest, action: v.action, price: v.price, spill: v.spill, cost: v.cost,
     adYen: v[{ tv: "adTv", web: "adWeb", sns: "adSns" }[media.type]],
   };
+}
+
+function effectFor(media) {
+  const reach = estimateReach(reachInputFor(media));
+  if (reach === null) return null;
+  const input = { reach, ...effectInputFor(media) };
   return Object.fromEntries(data.media.scenarios.map((s) => [s.id, estimateEffect(input, s.factor)]));
+}
+
+// 標準の売上に効いている入力と、その値の出どころ
+function driversSection(media) {
+  const subject = currentSubject();
+  const v = state.effect.values;
+  const { defaults, perRatingPoint } = data.media;
+  const reachInput = reachInputFor(media);
+  const announcing = state.effect.announce && reachInput.followers;
+  // [入力欄のキー, 計算の引数名, 渡し先, 表示名, 初期値, 出典]
+  const inputs = [
+    ["interest", "interest", "effect", "興味を持つ割合", subject.interest],
+    ["action", "action", "effect", `${subject.people}の割合`, subject.action],
+    ["price", "price", "effect", subject.priceLabel, subject.price],
+    ...(media.type === "tv" ? [
+      [`rating-${media.id}`, "rating", "reach", "個人視聴率", media.rating, media.source],
+      ["perPoint", "perPoint", "reach", "視聴率1%あたりの人数", perRatingPoint.people, perRatingPoint.source],
+    ] : []),
+    ...(media.type === "web" ? [["views", "views", "reach", "記事が読まれる数", media.views]] : []),
+    ...(media.type === "sns" ? [["snsReach", "snsReach", "reach", "投稿がフォロワーに届く割合", defaults.snsReach]]
+      : announcing ? [["announceReach", "announceReach", "reach", "告知がフォロワーに届く割合", defaults.announceReach]] : []),
+  ];
+  const drivers = salesDrivers(reachInput, effectInputFor(media), inputs.map(([key, name, where]) => [key, name, where]));
+  if (!drivers.length) return '<p class="notice">どれかの値が0なので、影響の大きさは出せません。</p>';
+
+  const rows = drivers.map(({ key, change }) => {
+    const [, , , label, initial, source] = inputs.find((i) => i[0] === key);
+    const origin = v[key] !== initial ? "画面で入力した値" : source ? `${BADGE.real} 出典あり（${esc(source.asOf)}）` : `${BADGE.assumed}`;
+    return { label, change, origin, assumed: v[key] === initial && !source };
+  });
+  const biggest = rows.filter((r) => r.change === rows[0].change);
+  const unsourced = biggest.filter((r) => r.assumed);
+  return `
+    <p><strong>${biggest.length === rows.length ? "表のどの入力も、売上に同じだけ効きます（掛け算の試算のため）" : `売上への影響が最も大きい入力: ${biggest.map((r) => esc(r.label)).join("・")}`}</strong>
+      （どれか1つを2割増やすと、売上は+${rows[0].change}%）${unsourced.length ? `<br>このうち${unsourced.map((r) => `「${esc(r.label)}」`).join("")}は、出典のない仮定のままです。` : ""}</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>入力値</th><th class="num">2割増やしたときの売上</th><th>値の出どころ</th></tr></thead>
+      <tbody>${rows.map((r) => `<tr><td>${esc(r.label)}</td><td class="num">+${r.change}%</td><td>${r.origin}</td></tr>`).join("")}</tbody>
+    </table></div>`;
 }
 
 const numberField = (key, label, step = 1) =>
@@ -451,8 +523,15 @@ function renderEffect() {
   const link = (s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a>（${esc(s.asOf)}）`;
 
   $("#tab-effect").innerHTML = `
-    <h2>経済効果の推測 ${BADGE.est}</h2>
-    <p class="notice">仮の割合を掛け合わせた試算です。実績にもとづく予測ではありません。数字は前提を変えると大きく動きます。</p>
+    <h2>施策効果の試算（シナリオ比較） ${BADGE.est}</h2>
+    <div class="notice">
+      <ul class="compact">
+        <li><strong>予測値ではなく、仮定にもとづく試算</strong>です。</li>
+        <li><strong>売上と利益は違います。</strong>原価・人件費などは引いていません。</li>
+        <li>入力値を変えると、結果は大きく変わります。</li>
+        <li>実際の実績データは取り込んでいません。</li>
+      </ul>
+    </div>
     <div class="card">
       <fieldset class="first"><legend>紹介されるもの</legend>${data.media.subjects.map((s) =>
         `<button type="button" class="chip" data-subject="${s.id}" aria-pressed="${s.id === e.subject}">${esc(s.name)}</button>`).join("")}</fieldset>
@@ -464,7 +543,7 @@ function renderEffect() {
       </div>
       <div class="row">
         <label class="check"><input type="checkbox" id="e-announce"${e.announce ? " checked" : ""}> 紹介する人がSNSで告知する</label>
-        <label class="check"><input type="checkbox" id="e-discount"${e.discount ? " checked" : ""}> 疑いスコアの分だけフォロワーを割り引く（スコア30なら30%減）</label>
+        <label class="check"><input type="checkbox" id="e-discount"${e.discount ? " checked" : ""}> 兆候スコアの分だけフォロワーを割り引く（スコア30なら30%減）</label>
       </div>
       <details>
         <summary>前提の値を変える</summary>
@@ -519,7 +598,7 @@ function renderEffectResults() {
     <h3>${esc(media.name)}で紹介された場合</h3>
     ${result ? `
     <div class="tiles">
-      ${tile("売上の見込み", "sales", yen)}
+      ${tile("売上の試算", "sales", yen)}
       ${tile(subject.people, "people", headcount)}
       ${tile("波及の目安", "total", yen)}
       ${tile("宣伝の価値", "adValue", yen)}
@@ -529,10 +608,12 @@ function renderEffectResults() {
     <div class="table-wrap"><table>
       <thead><tr><th></th>${data.media.scenarios.map((s) => `<th class="num">${s.name}</th>`).join("")}</tr></thead>
       <tbody>${rows.map(([label, format]) => `<tr><th scope="row">${label}</th>${data.media.scenarios.map((s) => `<td class="num">${format(result[s.id])}</td>`).join("")}</tr>`).join("")}</tbody>
-    </table></div>` : '<p class="notice">この条件では計算できません。</p>'}
+    </table></div>
+    <h3>結果に影響している入力値（標準の場合）</h3>
+    ${driversSection(media)}` : '<p class="notice">この条件では計算できません。</p>'}
     <h3>紹介される場の比較（標準）</h3>
     <div class="table-wrap"><table>
-      <thead><tr><th>場</th><th class="num">届く人</th><th class="num">${subject.people}</th><th>売上の見込み</th><th class="num">費用の何倍</th></tr></thead>
+      <thead><tr><th>場</th><th class="num">届く人</th><th class="num">${subject.people}</th><th>売上の試算</th><th class="num">費用の何倍</th></tr></thead>
       <tbody>${all.map(({ m, r }) => `<tr class="${m.id === e.media ? "selected" : ""}">
         <td>${esc(m.name)}</td>
         ${r ? `<td class="num">${headcount(r.mid.reach)}</td><td class="num">${headcount(r.mid.people)}</td>
@@ -546,10 +627,44 @@ function renderEffectResults() {
 
 // ---- 操作 ---------------------------------------------------------------
 
-const RENDER = { search: renderSearch, age: renderAge, bot: renderBot, trend: renderTrend, effect: renderEffect };
+const RENDER = { project: () => project.render(), search: renderSearch, age: renderAge, bot: renderBot, trend: renderTrend, effect: renderEffect };
+const currentTab = () => (RENDER[location.hash.slice(1)] ? location.hash.slice(1) : "project");
+
+// 画面下の短いお知らせ（読み上げ対応）
+let toastTimer;
+function announce(text) {
+  const el = $("#status");
+  el.textContent = text;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => (el.textContent = ""), 5000);
+}
+
+// 案件のターゲットを検索条件にして、検索画面へ移る
+function searchWithTarget({ note, ...target }) {
+  state.filters = { ...emptyFilters(), ...target };
+  state.preset = "";
+  state.segment = "";
+  location.hash = "search";
+}
+
+// 追加のあと、開いている画面の「案件の候補」表示を直す
+function addToProject(ids) {
+  project.add(ids);
+  document.querySelectorAll("#detail [data-add]").forEach((b) => {
+    b.disabled = project.has(b.dataset.add);
+    if (b.disabled) b.textContent = "案件の候補です";
+  });
+  if (currentTab() === "search") {
+    renderResults();
+    renderCompare();
+  } else if (currentTab() === "project") {
+    project.render();
+  }
+}
 
 function showTab() {
-  const tab = RENDER[location.hash.slice(1)] ? location.hash.slice(1) : "search";
+  const tab = currentTab();
+  project.closeReport();
   for (const key of Object.keys(RENDER)) $(`#tab-${key}`).hidden = key !== tab;
   document.querySelectorAll(".tabs a").forEach((a) => a.toggleAttribute("aria-current", a.dataset.tab === tab));
   hideTip();
@@ -559,8 +674,12 @@ function showTab() {
 document.addEventListener("click", (e) => {
   const el = e.target.closest("button");
   if (!el) return;
-  const { preset, chip, value, detail, list, lang, segment, view, sort, subject, dataset, action } = el.dataset;
-  if (preset) {
+  const { preset, chip, value, detail, list, add, lang, segment, view, sort, subject, dataset, action } = el.dataset;
+  if (add) {
+    addToProject([add]);
+  } else if (action === "add-compared") {
+    addToProject(state.list);
+  } else if (preset) {
     state.filters = { ...emptyFilters(), ...structuredClone(PRESETS[preset].state) };
     state.preset = preset;
     state.segment = "";
@@ -716,6 +835,7 @@ async function init() {
   }
   state.trend.date = data.trending.days[0].date;
   initEffectValues();
+  project = createProjectView({ data, getSearchFilters: () => state.filters, searchWithTarget, announce });
   addEventListener("hashchange", showTab);
   showTab();
 }
